@@ -18,6 +18,8 @@
 package org.broadleafcommerce.core.web.service;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.broadleafcommerce.common.exception.ServiceException;
 import org.broadleafcommerce.common.security.service.ExploitProtectionService;
 import org.broadleafcommerce.common.util.BLCSystemProperty;
@@ -28,17 +30,22 @@ import org.broadleafcommerce.core.search.domain.SearchFacetResultDTO;
 import org.broadleafcommerce.core.web.catalog.CategoryHandlerMapping;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Set;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Service("blSearchFacetDTOService")
 public class SearchFacetDTOServiceImpl implements SearchFacetDTOService {
+
+    private static final Log LOG = LogFactory.getLog(SearchFacetDTOServiceImpl.class);
 
     @Resource(name = "blExploitProtectionService")
     protected ExploitProtectionService exploitProtectionService;
@@ -80,11 +87,10 @@ public class SearchFacetDTOServiceImpl implements SearchFacetDTOService {
                 }
                 searchCriteria.setQuery(query);
             } else if (Objects.equals(key, SearchCriteria.REQUEST_HANDLER)) {
-                String requestHandler = entry.getValue()[0];
-                if (!requestHandler.startsWith("/")) {
-                    requestHandler = "/" + requestHandler;
+                String requestHandler = getValidatedRequestHandler(entry.getValue()[0]);
+                if (requestHandler != null) {
+                    searchCriteria.setRequestHandler(requestHandler);
                 }
-                searchCriteria.setRequestHandler(requestHandler);
             } else {
                 facets.put(key, entry.getValue());
             }
@@ -100,6 +106,64 @@ public class SearchFacetDTOServiceImpl implements SearchFacetDTOService {
 
     protected SearchCriteria createSearchCriteria() {
         return new SearchCriteria();
+    }
+
+    /**
+     * Validates a Solr request handler supplied through the {@link SearchCriteria#REQUEST_HANDLER} ("qt")
+     * request parameter. Because this value controls the Solr endpoint the storefront search is issued
+     * against, it is untrusted input and must never be forwarded without validation. A request handler is
+     * honored only when it is a syntactically safe handler path (see
+     * {@link SearchCriteria#SAFE_REQUEST_HANDLER_PATTERN}) and is explicitly permitted through the
+     * {@code web.search.allowedRequestHandlers} system property. Any other value is ignored, so Solr falls
+     * back to its default handler.
+     *
+     * @param requestHandler the raw request-handler value from the request
+     * @return the normalized, permitted request handler, or {@code null} if it must not be used
+     */
+    protected String getValidatedRequestHandler(String requestHandler) {
+        if (StringUtils.isBlank(requestHandler)) {
+            return null;
+        }
+        String normalized = requestHandler.startsWith("/") ? requestHandler : "/" + requestHandler;
+        if (!SearchCriteria.SAFE_REQUEST_HANDLER_PATTERN.matcher(normalized).matches()) {
+            // A syntactically unsafe value (path traversal / parameter injection) is attack-shaped: log at WARN.
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Ignoring an unsafe Solr request handler supplied through the '"
+                        + SearchCriteria.REQUEST_HANDLER + "' request parameter.");
+            }
+            return null;
+        }
+        if (!getAllowedRequestHandlers().contains(normalized)) {
+            // A safe but non-allow-listed handler is usually a configuration gap, not an attack: log at DEBUG
+            // so a storefront that routinely sends a handler does not flood the log.
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Ignoring a Solr request handler supplied through the '"
+                        + SearchCriteria.REQUEST_HANDLER + "' request parameter because it is not permitted. "
+                        + "Permitted handlers are configured via the 'web.search.allowedRequestHandlers' property.");
+            }
+            return null;
+        }
+        return normalized;
+    }
+
+    /**
+     * The set of Solr request handlers that may be selected through the "qt" request parameter, read from the
+     * comma-separated {@code web.search.allowedRequestHandlers} system property. Empty by default, which means
+     * no request handler may be chosen by request parameter. Each entry is normalized to start with '/'.
+     */
+    protected Set<String> getAllowedRequestHandlers() {
+        String configured = BLCSystemProperty.resolveSystemProperty("web.search.allowedRequestHandlers");
+        if (StringUtils.isBlank(configured)) {
+            return Collections.emptySet();
+        }
+        Set<String> handlers = new HashSet<>();
+        for (String handler : configured.split(",")) {
+            String trimmed = StringUtils.trimToNull(handler);
+            if (trimmed != null) {
+                handlers.add(trimmed.startsWith("/") ? trimmed : "/" + trimmed);
+            }
+        }
+        return handlers;
     }
 
     @Override

@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Container that holds additional criteria to consider when performing searches for Products
@@ -37,6 +38,16 @@ public class SearchCriteria {
     public static String SORT_STRING = "sort";
     public static String QUERY_STRING = "q";
     public static String REQUEST_HANDLER = "qt";
+
+    /**
+     * Pattern for a syntactically safe Solr request handler path: a leading slash followed by one or more
+     * path segments made up of word characters and hyphens. It disallows '.', '?', '&' and whitespace,
+     * which blocks Solr path traversal (e.g. "/../admin/cores") and request-parameter injection through the
+     * request handler. A value that is otherwise trusted but does not match this pattern must not be sent to
+     * Solr as the request handler.
+     */
+    public static final Pattern SAFE_REQUEST_HANDLER_PATTERN =
+            Pattern.compile("/[A-Za-z0-9_][A-Za-z0-9_\\-]*(/[A-Za-z0-9_][A-Za-z0-9_\\-]*)*");
 
     protected Integer page = 1;
     protected Integer pageSize;
