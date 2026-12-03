@@ -30,7 +30,6 @@ import org.broadleafcommerce.common.util.DateUtil;
 import org.broadleafcommerce.common.util.dao.TypedQueryBuilder;
 import org.broadleafcommerce.core.catalog.domain.Category;
 import org.broadleafcommerce.core.catalog.domain.CategoryImpl;
-import org.broadleafcommerce.core.catalog.domain.CategoryProductXref;
 import org.broadleafcommerce.core.catalog.domain.CategoryProductXrefImpl;
 import org.broadleafcommerce.core.catalog.domain.Product;
 import org.broadleafcommerce.core.catalog.domain.ProductBundle;
@@ -210,7 +209,7 @@ public class ProductDaoImpl implements ProductDao {
         Root<ProductImpl> product = criteria.from(ProductImpl.class);
 
         // We also want to filter on attributes from sku and productAttributes
-        Join<Product, Sku> sku = product.join("defaultSku");
+        Join<ProductImpl, Sku> sku = product.join("defaultSku");
 
         // Product objects are what we want back
         criteria.select(product);
@@ -271,9 +270,9 @@ public class ProductDaoImpl implements ProductDao {
         Root<CategoryProductXrefImpl> productXref = criteria.from(CategoryProductXrefImpl.class);
 
         // We want to filter on attributes from product and sku
-        Join<CategoryProductXref, Product> product = productXref.join("product");
+        Join<CategoryProductXrefImpl, Product> product = productXref.join("product");
         Join<Product, Sku> sku = product.join("defaultSku");
-        Join<CategoryProductXref, Category> category = productXref.join("category");
+        Join<CategoryProductXrefImpl, Category> category = productXref.join("category");
 
         // Product objects are what we want back
         criteria.select(product);
@@ -598,7 +597,7 @@ public class ProductDaoImpl implements ProductDao {
         Root<ProductImpl> product = criteria.from(ProductImpl.class);
 
         // We need to filter on active date on the sku
-        Join<Product, Sku> sku = product.join("defaultSku");
+        Join<ProductImpl, Sku> sku = product.join("defaultSku");
 
         // Product IDs are what we want back
         criteria.select(product.<Long>get("id"));
@@ -685,7 +684,7 @@ public class ProductDaoImpl implements ProductDao {
         Root<ProductImpl> product = criteria.from(ProductImpl.class);
 
         // We need to filter on active date on the sku
-        Join<Product, Sku> sku = product.join("defaultSku");
+        Join<ProductImpl, Sku> sku = product.join("defaultSku");
 
         // We want the count of products
         criteria.select(builder.count(product));
@@ -717,7 +716,7 @@ public class ProductDaoImpl implements ProductDao {
         Root<ProductImpl> product = criteria.from(ProductImpl.class);
 
         // We need to filter on active date on the sku
-        Join<Product, Sku> sku = product.join("defaultSku");
+        Join<ProductImpl, Sku> sku = product.join("defaultSku");
         product.fetch("defaultSku");
 
         // Product objects are what we want back

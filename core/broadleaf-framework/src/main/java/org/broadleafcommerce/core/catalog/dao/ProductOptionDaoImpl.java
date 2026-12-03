@@ -27,7 +27,6 @@ import org.broadleafcommerce.core.catalog.domain.ProductOption;
 import org.broadleafcommerce.core.catalog.domain.ProductOptionImpl;
 import org.broadleafcommerce.core.catalog.domain.ProductOptionValue;
 import org.broadleafcommerce.core.catalog.domain.ProductOptionValueImpl;
-import org.broadleafcommerce.core.catalog.domain.ProductOptionXref;
 import org.broadleafcommerce.core.catalog.domain.ProductOptionXrefImpl;
 import org.broadleafcommerce.core.catalog.domain.Sku;
 import org.broadleafcommerce.core.catalog.domain.SkuImpl;
@@ -266,8 +265,8 @@ public class ProductOptionDaoImpl implements ProductOptionDao {
 
         // The root of our search is ProductOptionXref
         Root<ProductOptionXrefImpl> productOptionXref = criteria.from(ProductOptionXrefImpl.class);
-        Join<ProductOptionXref, Product> product = productOptionXref.join("product");
-        Join<ProductOptionXref, ProductOption> productOption = productOptionXref.join("productOption");
+        Join<ProductOptionXrefImpl, Product> product = productOptionXref.join("product");
+        Join<ProductOptionXrefImpl, ProductOption> productOption = productOptionXref.join("productOption");
 
         if (count) {
             criteria.select(builder.count(product));

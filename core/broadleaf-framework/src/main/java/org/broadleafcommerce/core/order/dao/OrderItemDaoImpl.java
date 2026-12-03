@@ -20,7 +20,6 @@ package org.broadleafcommerce.core.order.dao;
 import org.apache.commons.collections4.CollectionUtils;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.core.order.domain.GiftWrapOrderItem;
-import org.broadleafcommerce.core.order.domain.Order;
 import org.broadleafcommerce.core.order.domain.OrderImpl;
 import org.broadleafcommerce.core.order.domain.OrderItem;
 import org.broadleafcommerce.core.order.domain.OrderItemImpl;
@@ -130,7 +129,7 @@ public class OrderItemDaoImpl implements OrderItemDao {
         CriteriaBuilder builder = em.getCriteriaBuilder();
         CriteriaQuery<OrderItem> criteria = builder.createQuery(OrderItem.class);
         Root<OrderImpl> order = criteria.from(OrderImpl.class);
-        Join<Order, OrderItem> orderItems = order.join("orderItems");
+        Join<OrderImpl, OrderItem> orderItems = order.join("orderItems");
         criteria.select(orderItems);
 
         List<Predicate> restrictions = new ArrayList<>();
@@ -161,7 +160,7 @@ public class OrderItemDaoImpl implements OrderItemDao {
         CriteriaBuilder builder = em.getCriteriaBuilder();
         CriteriaQuery<OrderItem> criteria = builder.createQuery(OrderItem.class);
         Root<OrderImpl> order = criteria.from(OrderImpl.class);
-        Join<Order, OrderItem> orderItems = order.join("orderItems");
+        Join<OrderImpl, OrderItem> orderItems = order.join("orderItems");
         criteria.select(orderItems);
 
         List<Predicate> restrictions = new ArrayList<>();
