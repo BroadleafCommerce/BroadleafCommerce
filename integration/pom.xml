@@ -54,12 +54,12 @@
                     <dependency>
                         <groupId>org.apache.maven.surefire</groupId>
                         <artifactId>surefire-testng</artifactId>
-                        <version>3.2.5</version>
+                        <version>3.5.6</version>
                     </dependency>
                     <dependency>
                         <groupId>org.apache.maven.surefire</groupId>
                         <artifactId>surefire-junit-platform</artifactId>
-                        <version>3.2.5</version>
+                        <version>3.5.6</version>
                     </dependency>
                 </dependencies>
                 <configuration>
@@ -216,7 +216,7 @@
         <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
-            <version>7.8.0</version>
+            <version>7.12.0</version>
             <scope>test</scope>
             <exclusions>
                 <exclusion>
@@ -347,7 +347,7 @@
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit</artifactId>
-            <version>0.23.1</version>
+            <version>1.4.1</version>
             <scope>test</scope>
         </dependency>
         <dependency>
