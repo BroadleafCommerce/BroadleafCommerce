@@ -117,8 +117,7 @@ public class SequenceGeneratorCorruptionDetection implements ApplicationListener
             String valueColumnName = null;
             Long incrementSize = null;
             String generatorName = IdOverrideTableGenerator.class.getName();
-            if (genericAnnot != null && (generatorName.equals(genericAnnot.strategy())
-                    || (genericAnnot.type() != null && generatorName.equals(genericAnnot.type().getName())))) {
+            if (genericAnnot != null && genericAnnot.type() != null && generatorName.equals(genericAnnot.type().getName())) {
                 //This is a BLC style ID generator
                 for (Parameter param : genericAnnot.parameters()) {
                     if (param.name().equals("segment_value")) {
