@@ -20,7 +20,7 @@ package org.broadleafcommerce.cms.url.dao;
 import org.broadleafcommerce.cms.url.domain.URLHandler;
 import org.broadleafcommerce.cms.url.domain.URLHandlerImpl;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -51,7 +51,7 @@ public class URlHandlerDaoImpl implements URLHandlerDao {
     public URLHandler findURLHandlerByURI(String uri) {
         TypedQuery<URLHandler> query = em.createNamedQuery("BC_READ_BY_INCOMING_URL", URLHandler.class);
         query.setParameter("incomingURL", uri);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         List<URLHandler> results = query.getResultList();
         if (results != null && !results.isEmpty()) {
@@ -64,7 +64,7 @@ public class URlHandlerDaoImpl implements URLHandlerDao {
     @Override
     public List<URLHandler> findAllRegexURLHandlers() {
         TypedQuery<URLHandler> query = em.createNamedQuery("BC_READ_ALL_REGEX_HANDLERS", URLHandler.class);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 
@@ -80,7 +80,7 @@ public class URlHandlerDaoImpl implements URLHandlerDao {
         Root<URLHandlerImpl> handler = criteria.from(URLHandlerImpl.class);
         criteria.select(handler);
         TypedQuery<URLHandler> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         try {
             return query.getResultList();
         } catch (NoResultException e) {

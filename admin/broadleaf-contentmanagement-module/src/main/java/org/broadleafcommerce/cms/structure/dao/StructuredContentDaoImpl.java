@@ -25,7 +25,7 @@ import org.broadleafcommerce.common.locale.domain.Locale;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.common.sandbox.domain.SandBox;
 import org.broadleafcommerce.common.sandbox.domain.SandBoxImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -70,7 +70,7 @@ public class StructuredContentDaoImpl implements StructuredContentDao {
     @Override
     public List<StructuredContentType> retrieveAllStructuredContentTypes() {
         Query query = em.createNamedQuery("BC_READ_ALL_STRUCTURED_CONTENT_TYPES");
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 
@@ -84,7 +84,7 @@ public class StructuredContentDaoImpl implements StructuredContentDao {
 
         try {
             TypedQuery<StructuredContent> query = em.createQuery(criteria);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             return query.getResultList();
         } catch (NoResultException e) {
             return new ArrayList<>();
@@ -129,7 +129,7 @@ public class StructuredContentDaoImpl implements StructuredContentDao {
         query.setParameter("contentType", type);
         query.setParameter("fullLocale", fullLocale);
         query.setParameter("languageOnlyLocale", languageOnlyLocale);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         return query.getResultList();
     }
@@ -158,7 +158,7 @@ public class StructuredContentDaoImpl implements StructuredContentDao {
         query.setParameter("contentName", name);
         query.setParameter("fullLocale", fullLocale);
         query.setParameter("languageOnlyLocale", languageOnlyLocale);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         return query.getResultList();
     }
@@ -183,7 +183,7 @@ public class StructuredContentDaoImpl implements StructuredContentDao {
         query.setParameter("contentName", name);
         query.setParameter("fullLocale", fullLocale);
         query.setParameter("languageOnlyLocale", languageOnlyLocale);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         return query.getResultList();
     }
@@ -192,7 +192,7 @@ public class StructuredContentDaoImpl implements StructuredContentDao {
     public StructuredContentType findStructuredContentTypeByName(String name) {
         Query query = em.createNamedQuery("BC_READ_STRUCTURED_CONTENT_TYPE_BY_NAME");
         query.setParameter("name", name);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         List<StructuredContentType> results = query.getResultList();
         if (results.size() > 0) {

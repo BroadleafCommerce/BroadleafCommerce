@@ -29,7 +29,7 @@ import org.broadleafcommerce.common.util.dao.TypedQueryBuilder;
 import org.broadleafcommerce.core.catalog.domain.Sku;
 import org.broadleafcommerce.core.catalog.domain.SkuFee;
 import org.broadleafcommerce.core.catalog.domain.SkuImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -160,8 +160,8 @@ public class SkuDaoImpl implements SkuDao {
                         skuIds.toArray(new Long[skuIds.size()]))));
 
         TypedQuery<Sku> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Catalog");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Catalog");
 
         return query.getResultList();
     }
@@ -209,8 +209,8 @@ public class SkuDaoImpl implements SkuDao {
         criteria.where(restrictions.toArray(new Predicate[restrictions.size()]));
 
         TypedQuery<Long> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Catalog");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Catalog");
 
         return query.getSingleResult();
     }
@@ -255,8 +255,8 @@ public class SkuDaoImpl implements SkuDao {
         query.setParameter("productUrl", productUrl);
         query.setParameter("skuUrlKey", skuUrlKey);
         query.setParameter("currentDate", DateUtil.getCurrentDateAfterFactoringInDateResolution(cachedDate, getCurrentDateResolution()));
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Catalog");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Catalog");
 
         @SuppressWarnings("unchecked")
         List<Sku> results = query.getResultList();
@@ -267,8 +267,8 @@ public class SkuDaoImpl implements SkuDao {
         CriteriaQuery<Sku> criteria = getCriteriaForActiveSkus(currentDate);
         int firstResult = page * pageSize;
         TypedQuery<Sku> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Catalog");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Catalog");
 
         return query.setFirstResult(firstResult).setMaxResults(pageSize).getResultList();
     }
@@ -276,8 +276,8 @@ public class SkuDaoImpl implements SkuDao {
     protected List<Sku> readAllActiveSkusInternal(Integer pageSize, Date currentDate, Long lastId) {
         CriteriaQuery<Sku> criteria = getCriteriaForActiveSkus(currentDate, lastId);
         TypedQuery<Sku> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Catalog");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Catalog");
 
         return query.setMaxResults(pageSize).getResultList();
     }

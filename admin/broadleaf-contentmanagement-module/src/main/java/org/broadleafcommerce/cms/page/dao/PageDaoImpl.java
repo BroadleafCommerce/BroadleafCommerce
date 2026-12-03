@@ -30,7 +30,7 @@ import org.broadleafcommerce.common.sandbox.domain.SandBox;
 import org.broadleafcommerce.common.sandbox.domain.SandBoxImpl;
 import org.broadleafcommerce.common.time.SystemTime;
 import org.broadleafcommerce.common.util.DateUtil;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -87,7 +87,7 @@ public class PageDaoImpl implements PageDao {
         criteria.where(builder.equal(pageField.get("page").get("id"), pageId));
 
         TypedQuery<PageField> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 
@@ -166,8 +166,8 @@ public class PageDaoImpl implements PageDao {
 
     protected List<Page> getResultForQueryAndCache(final CriteriaQuery<Page> criteriaQuery) {
         TypedQuery<Page> q = em.createQuery(criteriaQuery);
-        q.setHint(QueryHints.HINT_CACHEABLE, true);
-        q.setHint(QueryHints.HINT_CACHE_REGION, "query.Cms");
+        q.setHint(HibernateHints.HINT_CACHEABLE, true);
+        q.setHint(HibernateHints.HINT_CACHE_REGION, "query.Cms");
 
         try {
             return q.getResultList();
@@ -232,7 +232,7 @@ public class PageDaoImpl implements PageDao {
         query.setParameter("fullLocale", fullLocale);
         query.setParameter("languageOnlyLocale", languageOnlyLocale);
         query.setParameter("uri", uri);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         try {
             return query.getResultList();
@@ -251,7 +251,7 @@ public class PageDaoImpl implements PageDao {
 
         try {
             Query query = em.createQuery(criteria);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             return query.getResultList();
         } catch (NoResultException e) {
             return Collections.emptyList();
@@ -271,7 +271,7 @@ public class PageDaoImpl implements PageDao {
         TypedQuery<Page> query = em.createQuery(criteria);
         query.setFirstResult(offset);
         query.setMaxResults(limit);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 
@@ -285,7 +285,7 @@ public class PageDaoImpl implements PageDao {
 
         try {
             Query query = em.createQuery(criteria);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             return query.getResultList();
         } catch (NoResultException e) {
             return Collections.emptyList();

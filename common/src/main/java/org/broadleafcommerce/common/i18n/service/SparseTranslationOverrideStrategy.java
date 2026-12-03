@@ -35,7 +35,7 @@ import org.broadleafcommerce.common.site.domain.Site;
 import org.broadleafcommerce.common.util.dao.DynamicDaoHelper;
 import org.broadleafcommerce.common.util.dao.DynamicDaoHelperImpl;
 import org.broadleafcommerce.common.web.BroadleafRequestContext;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.hibernate.type.Type;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -332,7 +332,7 @@ public class SparseTranslationOverrideStrategy implements TranslationOverrideStr
             if (extensionManager != null) {
                 extensionManager.refineQuery(TranslationImpl.class, testObject, query);
             }
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             List response = query.getResultList();
             if (extensionManager != null) {
                 extensionManager.filterResults(TranslationImpl.class, testObject, response);

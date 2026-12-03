@@ -34,7 +34,7 @@ import org.broadleafcommerce.core.catalog.domain.SkuImpl;
 import org.broadleafcommerce.core.catalog.domain.SkuProductOptionValueXrefImpl;
 import org.broadleafcommerce.core.catalog.domain.dto.AssignedProductOptionDTO;
 import org.broadleafcommerce.core.order.domain.OrderItemAttribute;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -182,8 +182,8 @@ public class ProductOptionDaoImpl implements ProductOptionDao {
         criteria.where(cb.and(predicates.toArray(new Predicate[predicates.size()])));
 
         TypedQuery<Sku> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Catalog");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Catalog");
         List<Sku> candidateSkus = query.getResultList();
 
         return filterCandidateSkusForArchivedStatus(candidateSkus);
@@ -245,7 +245,7 @@ public class ProductOptionDaoImpl implements ProductOptionDao {
     @Override
     public Long countProductsUsingProductOptionById(Long productOptionId) {
         TypedQuery<Long> query = getProductIdsUsingProductOptionByIdQuery(productOptionId, true);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getSingleResult();
     }
 
@@ -254,7 +254,7 @@ public class ProductOptionDaoImpl implements ProductOptionDao {
         TypedQuery<Long> query = getProductIdsUsingProductOptionByIdQuery(productOptionId, false);
         query.setFirstResult(start);
         query.setMaxResults(pageSize);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
 
     }
@@ -300,7 +300,7 @@ public class ProductOptionDaoImpl implements ProductOptionDao {
         criteria.where(restrictions.toArray(new Predicate[0]));
 
         TypedQuery<ProductOptionValue> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         List<ProductOptionValue> response = query.getResultList();
 
         return (response != null && response.size() > 0) ? response.get(0).getAttributeValue() : attributeValue;

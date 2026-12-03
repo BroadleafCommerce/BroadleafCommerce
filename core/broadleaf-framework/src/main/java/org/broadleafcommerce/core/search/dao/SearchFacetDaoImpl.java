@@ -27,7 +27,7 @@ import org.broadleafcommerce.core.search.domain.SearchFacet;
 import org.broadleafcommerce.core.search.domain.SearchFacetImpl;
 import org.broadleafcommerce.core.search.domain.SearchFacetRange;
 import org.broadleafcommerce.core.search.domain.SearchFacetRangeImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -77,8 +77,8 @@ public class SearchFacetDaoImpl implements SearchFacetDao {
         );
 
         TypedQuery<SearchFacet> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         return query.getResultList();
     }
@@ -114,8 +114,8 @@ public class SearchFacetDaoImpl implements SearchFacetDao {
         criteria.distinct(true).select(pathToUse.get(fieldName));
 
         TypedQuery<T> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         return query.getResultList();
     }
@@ -138,8 +138,8 @@ public class SearchFacetDaoImpl implements SearchFacetDao {
         );
 
         TypedQuery<SearchFacet> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         try {
             return query.getSingleResult();
@@ -170,8 +170,8 @@ public class SearchFacetDaoImpl implements SearchFacetDao {
         }
 
         TypedQuery<SearchFacetRange> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         try {
             return query.getResultList();

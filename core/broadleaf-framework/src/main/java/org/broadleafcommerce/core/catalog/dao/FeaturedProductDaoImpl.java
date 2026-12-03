@@ -17,7 +17,7 @@
  */
 package org.broadleafcommerce.core.catalog.dao;
 
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import jakarta.persistence.EntityManager;
@@ -37,7 +37,7 @@ public class FeaturedProductDaoImpl implements FeaturedProductDao {
                 Long.class
         );
         query.setParameter("pId", productId);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         Long result = query.getSingleResult();
         return result != null && result > 0;
     }

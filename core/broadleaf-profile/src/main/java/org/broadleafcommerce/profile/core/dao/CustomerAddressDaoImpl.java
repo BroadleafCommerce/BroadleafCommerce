@@ -20,7 +20,7 @@ package org.broadleafcommerce.profile.core.dao;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.profile.core.domain.CustomerAddress;
 import org.broadleafcommerce.profile.core.domain.CustomerAddressImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -76,8 +76,8 @@ public class CustomerAddressDaoImpl implements CustomerAddressDao {
         TypedQuery<CustomerAddress> query = em.createQuery(criteria);
         query.setFirstResult(start);
         query.setMaxResults(pageSize);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.CustomerAddress");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.CustomerAddress");
 
         return query.getResultList();
     }
@@ -124,8 +124,8 @@ public class CustomerAddressDaoImpl implements CustomerAddressDao {
 
         criteria.where(builder.and(predicates.toArray(new Predicate[predicates.size()])));
         TypedQuery<CustomerAddress> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.CustomerAddress");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.CustomerAddress");
 
         return query.getSingleResult();
     }

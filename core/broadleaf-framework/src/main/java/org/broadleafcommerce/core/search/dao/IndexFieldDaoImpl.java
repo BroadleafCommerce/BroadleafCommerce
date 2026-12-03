@@ -26,7 +26,7 @@ import org.broadleafcommerce.core.search.domain.IndexFieldImpl;
 import org.broadleafcommerce.core.search.domain.IndexFieldType;
 import org.broadleafcommerce.core.search.domain.IndexFieldTypeImpl;
 import org.broadleafcommerce.core.search.domain.solr.FieldType;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -72,8 +72,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         );
 
         TypedQuery<IndexField> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         try {
             return query.getSingleResult();
@@ -95,8 +95,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         );
 
         TypedQuery<IndexField> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         return query.getResultList();
     }
@@ -112,8 +112,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         criteria.where(root.get("field").get("entityType").as(String.class).in(entityType.getAllLookupTypes()));
 
         TypedQuery<IndexField> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         return query.getResultList();
     }
@@ -132,8 +132,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         );
 
         TypedQuery<IndexField> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         return query.getResultList();
     }
@@ -165,8 +165,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         }
 
         TypedQuery<IndexFieldType> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         return query.getResultList();
     }
@@ -189,8 +189,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         criteria.where(restrictions.toArray(new Predicate[restrictions.size()]));
 
         TypedQuery<IndexFieldType> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Catalog");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Catalog");
 
         return query.getResultList();
     }
@@ -208,8 +208,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         );
 
         TypedQuery<IndexFieldType> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         return query.getResultList();
     }
@@ -241,8 +241,8 @@ public class IndexFieldDaoImpl implements IndexFieldDao {
         }
 
         TypedQuery<IndexField> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Search");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Search");
 
         List<IndexField> resultList = query.getResultList();
         return CollectionUtils.isNotEmpty(resultList) ? resultList.get(0) : null;

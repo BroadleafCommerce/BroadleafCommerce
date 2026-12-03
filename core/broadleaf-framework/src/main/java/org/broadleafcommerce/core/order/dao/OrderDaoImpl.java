@@ -39,7 +39,7 @@ import org.broadleafcommerce.core.payment.domain.OrderPayment;
 import org.broadleafcommerce.core.payment.domain.PaymentTransaction;
 import org.broadleafcommerce.profile.core.domain.Customer;
 import org.hibernate.cfg.AvailableSettings;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,8 +93,8 @@ public class OrderDaoImpl implements OrderDao {
     public Order readOrderById(final Long orderId) {
         TypedQuery<Order> query = em.createQuery("SELECT o FROM OrderImpl o WHERE o.id= :orderId", Order.class);
         query.setParameter("orderId", orderId);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
         Order order = null;
         try {
             order = query.getSingleResult();
@@ -153,8 +153,8 @@ public class OrderDaoImpl implements OrderDao {
         criteria.where(order.get("id").as(Long.class).in(orderIds));
 
         TypedQuery<Order> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }
@@ -178,8 +178,8 @@ public class OrderDaoImpl implements OrderDao {
         TypedQuery<Order> query = em.createQuery(criteria);
         query.setFirstResult(start);
         query.setMaxResults(pageSize);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }
@@ -280,8 +280,8 @@ public class OrderDaoImpl implements OrderDao {
         final Query query = em.createNamedQuery("BC_READ_ORDERS_BY_CUSTOMER_ID_AND_NAME_NULL");
         query.setParameter("customerId", customer.getId());
         query.setParameter("orderStatus", OrderStatus.IN_PROCESS.getType());
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
         @SuppressWarnings("rawtypes") final List temp = query.getResultList();
         if (temp != null && !temp.isEmpty()) {
             order = (Order) temp.get(0);
@@ -347,8 +347,8 @@ public class OrderDaoImpl implements OrderDao {
         query.setParameter("orderStatus", OrderStatus.NAMED.getType());
         query.setParameter("orderName", name);
 
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
         List<Order> orders = query.getResultList();
 
         // Apply any additional filters that extension modules have registered
@@ -382,8 +382,8 @@ public class OrderDaoImpl implements OrderDao {
         criteria.orderBy(builder.desc(order.get("submitDate")));
 
         TypedQuery<Order> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }
@@ -416,8 +416,8 @@ public class OrderDaoImpl implements OrderDao {
 
         TypedQuery<Order> query = em.createQuery(criteria);
         query.setMaxResults(batchSize);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }
@@ -437,8 +437,8 @@ public class OrderDaoImpl implements OrderDao {
         criteria.orderBy(builder.desc(order.get("customer")), builder.asc(order.get("submitDate")));
 
         TypedQuery<Order> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }
@@ -460,7 +460,7 @@ public class OrderDaoImpl implements OrderDao {
         Query q = em.createNamedQuery("BC_ORDER_LOCK_READ");
         q.setParameter("orderId", order.getId());
         q.setParameter("key", orderLockKey);
-        q.setHint(QueryHints.HINT_CACHEABLE, false);
+        q.setHint(HibernateHints.HINT_CACHEABLE, false);
         Long count = (Long) q.getSingleResult();
 
         if (count == 0L) {
@@ -491,7 +491,7 @@ public class OrderDaoImpl implements OrderDao {
         q.setParameter("timeout", orderLockTimeToLive == -1L
                 ? orderLockTimeToLive
                 : System.currentTimeMillis() - orderLockTimeToLive);
-        q.setHint(QueryHints.HINT_CACHEABLE, false);
+        q.setHint(HibernateHints.HINT_CACHEABLE, false);
         int rowsAffected = q.executeUpdate();
 
         return rowsAffected == 1;
@@ -507,7 +507,7 @@ public class OrderDaoImpl implements OrderDao {
                     Query q = em.createNamedQuery("BC_ORDER_LOCK_RELEASE");
                     q.setParameter("orderId", order.getId());
                     q.setParameter("key", getOrderLockKey());
-                    q.setHint(QueryHints.HINT_CACHEABLE, false);
+                    q.setHint(HibernateHints.HINT_CACHEABLE, false);
                     int rowsAffected = q.executeUpdate();
                     response[0] = rowsAffected == 1;
                 }

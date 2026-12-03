@@ -26,7 +26,7 @@ import org.broadleafcommerce.common.site.domain.SiteCatalogXref;
 import org.broadleafcommerce.common.site.domain.SiteImpl;
 import org.broadleafcommerce.common.site.service.type.SiteResolutionType;
 import org.broadleafcommerce.common.util.dao.TypedQueryBuilder;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.Arrays;
@@ -103,8 +103,8 @@ public class SiteDaoImpl implements SiteDao {
         );
 
         TypedQuery<Site> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "blSiteElementsQuery");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "blSiteElementsQuery");
 
         return query.getResultList();
     }
@@ -156,8 +156,8 @@ public class SiteDaoImpl implements SiteDao {
                 )
         );
         TypedQuery<Site> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "blSiteElementsQuery");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "blSiteElementsQuery");
         return query.getResultList();
     }
 

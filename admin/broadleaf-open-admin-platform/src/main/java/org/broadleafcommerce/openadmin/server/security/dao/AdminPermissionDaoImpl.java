@@ -24,7 +24,7 @@ import org.broadleafcommerce.openadmin.server.security.domain.AdminPermissionImp
 import org.broadleafcommerce.openadmin.server.security.domain.AdminUser;
 import org.broadleafcommerce.openadmin.server.security.service.AdminSecurityService;
 import org.broadleafcommerce.openadmin.server.security.service.type.PermissionType;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -83,8 +83,8 @@ public class AdminPermissionDaoImpl implements AdminPermissionDao {
         // Execute the query with the restrictions
         criteria.where(restrictions.toArray(new Predicate[restrictions.size()]));
         TypedQuery<AdminPermission> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
         List<AdminPermission> results = query.getResultList();
         if (results == null || results.size() == 0) {
             return null;
@@ -106,8 +106,8 @@ public class AdminPermissionDaoImpl implements AdminPermissionDao {
         // Execute the query with the restrictions
         criteria.where(restrictions.toArray(new Predicate[restrictions.size()]));
         TypedQuery<AdminPermission> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
         List<AdminPermission> results = query.getResultList();
         if (results == null || results.size() == 0) {
             return null;
@@ -123,8 +123,8 @@ public class AdminPermissionDaoImpl implements AdminPermissionDao {
     @SuppressWarnings("unchecked")
     public List<AdminPermission> readAllAdminPermissions() {
         Query query = em.createNamedQuery("BC_READ_ALL_ADMIN_PERMISSIONS");
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
         List<AdminPermission> permissions = query.getResultList();
         return permissions;
     }
@@ -151,8 +151,8 @@ public class AdminPermissionDaoImpl implements AdminPermissionDao {
             query.setParameter("adminUser", adminUser);
             query.setParameter("type", permissionType.getType());
             query.setParameter("ceilingEntity", testClass);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
-            query.setHint(QueryHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
 
             Long count = (Long) query.getSingleResult();
             if (count > 0) {
@@ -179,8 +179,8 @@ public class AdminPermissionDaoImpl implements AdminPermissionDao {
             Query query = em.createNamedQuery("BC_COUNT_BY_PERMISSION_AND_CEILING_ENTITY");
             query.setParameter("permissionNames", Arrays.asList(AdminSecurityService.DEFAULT_PERMISSIONS));
             query.setParameter("ceilingEntity", testClass);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
-            query.setHint(QueryHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
 
             Long count = (Long) query.getSingleResult();
             if (count > 0) {
@@ -207,8 +207,8 @@ public class AdminPermissionDaoImpl implements AdminPermissionDao {
             Query query = em.createNamedQuery("BC_COUNT_PERMISSIONS_BY_TYPE_AND_CEILING_ENTITY");
             query.setParameter("type", permissionType.getType());
             query.setParameter("ceilingEntity", testClass);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
-            query.setHint(QueryHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHE_REGION, "blAdminSecurityQuery");
 
             Long count = (Long) query.getSingleResult();
             if (count > 0) {

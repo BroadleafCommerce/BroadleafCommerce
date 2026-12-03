@@ -23,7 +23,7 @@ import org.apache.commons.logging.LogFactory;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.profile.core.domain.Customer;
 import org.broadleafcommerce.profile.core.domain.CustomerImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -66,8 +66,8 @@ public class CustomerDaoImpl implements CustomerDao {
         criteria.where(builder.equal(customer.get("externalId"), externalId));
 
         TypedQuery<Customer> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, false);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Customer");
+        query.setHint(HibernateHints.HINT_CACHEABLE, false);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Customer");
         List<Customer> resultList = query.getResultList();
         return CollectionUtils.isEmpty(resultList) ? null : resultList.get(0);
     }
@@ -91,8 +91,8 @@ public class CustomerDaoImpl implements CustomerDao {
         criteria.where(customer.get("id").in(ids));
 
         TypedQuery<Customer> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }
@@ -117,8 +117,8 @@ public class CustomerDaoImpl implements CustomerDao {
     public List<Customer> readCustomersByUsername(String username, Boolean cacheable) {
         TypedQuery<Customer> query = em.createNamedQuery("BC_READ_CUSTOMER_BY_USER_NAME", Customer.class);
         query.setParameter("username", username);
-        query.setHint(QueryHints.HINT_CACHEABLE, cacheable);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, cacheable);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
         return query.getResultList();
     }
 
@@ -132,8 +132,8 @@ public class CustomerDaoImpl implements CustomerDao {
     public List<Customer> readCustomersByEmail(String emailAddress) {
         TypedQuery<Customer> query = em.createNamedQuery("BC_READ_CUSTOMER_BY_EMAIL", Customer.class);
         query.setParameter("email", emailAddress);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
         return query.getResultList();
     }
 
@@ -171,8 +171,8 @@ public class CustomerDaoImpl implements CustomerDao {
         TypedQuery<Customer> query = em.createQuery(criteria);
         query.setFirstResult(start);
         query.setMaxResults(pageSize);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Customer");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Customer");
 
         return query.getResultList();
     }

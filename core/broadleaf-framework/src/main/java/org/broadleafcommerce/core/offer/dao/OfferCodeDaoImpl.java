@@ -24,7 +24,7 @@ import org.broadleafcommerce.core.offer.domain.OfferCode;
 import org.broadleafcommerce.core.offer.domain.OfferCodeImpl;
 import org.broadleafcommerce.core.order.domain.Order;
 import org.broadleafcommerce.core.order.domain.OrderImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -136,8 +136,8 @@ public class OfferCodeDaoImpl implements OfferCodeDao {
         } else {
             query = em.createNamedQuery("BC_READ_OFFER_CODE_BY_CODE");
             query.setParameter("code", code);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
-            query.setHint(QueryHints.HINT_CACHE_REGION, "query.Offer");
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Offer");
         }
         return query;
     }

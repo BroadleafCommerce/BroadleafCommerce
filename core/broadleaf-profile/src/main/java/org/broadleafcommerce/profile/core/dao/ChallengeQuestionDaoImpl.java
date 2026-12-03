@@ -18,7 +18,7 @@
 package org.broadleafcommerce.profile.core.dao;
 
 import org.broadleafcommerce.profile.core.domain.ChallengeQuestion;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +38,7 @@ public class ChallengeQuestionDaoImpl implements ChallengeQuestionDao {
     @SuppressWarnings("unchecked")
     public List<ChallengeQuestion> readChallengeQuestions() {
         Query query = em.createNamedQuery("BC_READ_CHALLENGE_QUESTIONS");
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 

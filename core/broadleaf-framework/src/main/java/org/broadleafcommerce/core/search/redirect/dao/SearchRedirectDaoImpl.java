@@ -20,7 +20,7 @@ package org.broadleafcommerce.core.search.redirect.dao;
 import org.broadleafcommerce.common.time.SystemTime;
 import org.broadleafcommerce.core.search.redirect.domain.SearchRedirect;
 import org.broadleafcommerce.core.search.redirect.domain.SearchRedirectImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -67,7 +67,7 @@ public class SearchRedirectDaoImpl implements SearchRedirectDao {
     public SearchRedirect findSearchRedirectBySearchTerm(String searchTerm) {
         Query query = em.createQuery(buildFindSearchRedirectBySearchTermCriteria(searchTerm));
         query.setMaxResults(1);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         List<SearchRedirect> results = query.getResultList();
         if (results != null && !results.isEmpty()) {

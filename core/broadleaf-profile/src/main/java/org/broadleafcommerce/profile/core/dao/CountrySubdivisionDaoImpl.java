@@ -21,7 +21,7 @@ import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.common.util.dao.TypedQueryBuilder;
 import org.broadleafcommerce.profile.core.domain.CountrySubdivision;
 import org.broadleafcommerce.profile.core.domain.CountrySubdivisionImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -84,7 +84,7 @@ public class CountrySubdivisionDaoImpl implements CountrySubdivisionDao {
     @SuppressWarnings("unchecked")
     public List<CountrySubdivision> findSubdivisions() {
         Query query = em.createNamedQuery("BC_FIND_COUNTRY_SUBDIVISIONS");
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 
@@ -93,7 +93,7 @@ public class CountrySubdivisionDaoImpl implements CountrySubdivisionDao {
     public List<CountrySubdivision> findSubdivisions(String countryAbbreviation) {
         Query query = em.createNamedQuery("BC_FIND_SUBDIVISIONS_BY_COUNTRY_ABBREVIATION");
         query.setParameter("countryAbbreviation", countryAbbreviation);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 
@@ -102,7 +102,7 @@ public class CountrySubdivisionDaoImpl implements CountrySubdivisionDao {
         Query query = em.createNamedQuery("BC_FIND_SUBDIVISIONS_BY_COUNTRY_ABBREVIATION_AND_CATEGORY");
         query.setParameter("countryAbbreviation", countryAbbreviation);
         query.setParameter("category", category);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getResultList();
     }
 

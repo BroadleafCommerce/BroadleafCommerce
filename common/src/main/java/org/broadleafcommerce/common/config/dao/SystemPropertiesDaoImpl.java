@@ -29,7 +29,7 @@ import org.broadleafcommerce.common.extension.ExtensionResultHolder;
 import org.broadleafcommerce.common.extension.ExtensionResultStatusType;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.common.web.BroadleafRequestContext;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -98,7 +98,7 @@ public class SystemPropertiesDaoImpl extends AbstractCacheMissAware<SystemProper
                 queryExtensionManager.getProxy().refineOrder(SystemPropertyImpl.class, null, builder, criteria, handler, sorts);
             }
             criteria.where(restrictions.toArray(new Predicate[restrictions.size()]));
-            return em.createQuery(criteria).setHint(QueryHints.HINT_CACHEABLE, Boolean.TRUE).getResultList();
+            return em.createQuery(criteria).setHint(HibernateHints.HINT_CACHEABLE, Boolean.TRUE).getResultList();
         } catch (NoResultException e) {
             LOG.error("An error has occurred ", e);
             return new ArrayList<SystemProperty>();
@@ -130,7 +130,7 @@ public class SystemPropertiesDaoImpl extends AbstractCacheMissAware<SystemProper
                     criteria.where(restrictions.toArray(new Predicate[restrictions.size()]));
 
                     TypedQuery<SystemProperty> query = em.createQuery(criteria);
-                    query.setHint(QueryHints.HINT_CACHEABLE, true);
+                    query.setHint(HibernateHints.HINT_CACHEABLE, true);
                     List<SystemProperty> response = query.getResultList();
                     if (response.size() > 0) {
                         ExtensionResultHolder<List> resultHolder = new ExtensionResultHolder<>();

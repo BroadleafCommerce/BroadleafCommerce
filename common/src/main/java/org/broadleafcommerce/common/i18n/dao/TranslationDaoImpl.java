@@ -30,7 +30,7 @@ import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.common.sandbox.SandBoxHelper;
 import org.broadleafcommerce.common.util.dao.DynamicDaoHelper;
 import org.broadleafcommerce.common.util.dao.DynamicDaoHelperImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.hibernate.type.Type;
 import org.springframework.stereotype.Repository;
 
@@ -110,7 +110,7 @@ public class TranslationDaoImpl implements TranslationDao {
         );
 
         TypedQuery<Translation> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
 
         return query.getResultList();
     }
@@ -130,7 +130,7 @@ public class TranslationDaoImpl implements TranslationDao {
                 builder.equal(translation.get("localeCode"), localeCode)
         );
         TypedQuery<Translation> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         List<Translation> translations = query.getResultList();
         if (translations.size() > 1) {
             throw new IllegalStateException("Found multiple translations for: " + entity.getFriendlyType() + "|" + entityId + "|" + fieldName + "|" + localeCode);
@@ -188,7 +188,7 @@ public class TranslationDaoImpl implements TranslationDao {
             if (extensionManager != null) {
                 extensionManager.getProxy().refineQuery(aClass, stage, query);
             }
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             return query.getSingleResult();
         } finally {
             if (extensionManager != null) {
@@ -228,7 +228,7 @@ public class TranslationDaoImpl implements TranslationDao {
             if (extensionManager != null) {
                 extensionManager.getProxy().refineQuery(aClass, stage, query);
             }
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             return query.getResultList();
         } finally {
             if (extensionManager != null) {
@@ -278,7 +278,7 @@ public class TranslationDaoImpl implements TranslationDao {
             if (extensionManager != null) {
                 extensionManager.getProxy().refineQuery(aClass, stage, query);
             }
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             List<Translation> translations = query.getResultList();
 
             if (!translations.isEmpty()) {

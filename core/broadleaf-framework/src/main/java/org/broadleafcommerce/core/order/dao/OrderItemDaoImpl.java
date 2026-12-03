@@ -29,7 +29,7 @@ import org.broadleafcommerce.core.order.domain.OrderItemQualifier;
 import org.broadleafcommerce.core.order.domain.PersonalMessage;
 import org.broadleafcommerce.core.order.service.type.OrderItemType;
 import org.broadleafcommerce.core.order.service.type.OrderStatus;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -141,8 +141,8 @@ public class OrderItemDaoImpl implements OrderItemDao {
         criteria.orderBy(builder.desc(order.get("customer")), builder.asc(order.get("submitDate")));
 
         TypedQuery<OrderItem> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }
@@ -179,8 +179,8 @@ public class OrderItemDaoImpl implements OrderItemDao {
         TypedQuery<OrderItem> query = em.createQuery(criteria);
         query.setFirstResult(start);
         query.setMaxResults(count);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
-        query.setHint(QueryHints.HINT_CACHE_REGION, "query.Order");
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHE_REGION, "query.Order");
 
         return query.getResultList();
     }

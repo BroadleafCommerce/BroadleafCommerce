@@ -23,7 +23,7 @@ import org.broadleafcommerce.cms.file.domain.StaticAssetImpl;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
 import org.broadleafcommerce.common.sandbox.domain.SandBox;
 import org.broadleafcommerce.common.sandbox.domain.SandBoxImpl;
-import org.hibernate.jpa.QueryHints;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -76,7 +76,7 @@ public class StaticAssetDaoImpl implements StaticAssetDao {
             criteria.where(restrictions.toArray(new Predicate[restrictions.size()]));
 
             TypedQuery<StaticAsset> query = em.createQuery(criteria);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             List<StaticAsset> response = query.getResultList();
             if (response.size() > 0) {
                 return response.get(0);
@@ -124,7 +124,7 @@ public class StaticAssetDaoImpl implements StaticAssetDao {
         criteria.select(builder.count(criteria.from(StaticAssetImpl.class)));
 
         TypedQuery<Long> query = em.createQuery(criteria);
-        query.setHint(QueryHints.HINT_CACHEABLE, true);
+        query.setHint(HibernateHints.HINT_CACHEABLE, true);
         return query.getSingleResult();
     }
 
@@ -154,7 +154,7 @@ public class StaticAssetDaoImpl implements StaticAssetDao {
             }
 
             TypedQuery<StaticAsset> query = em.createQuery(criteria);
-            query.setHint(QueryHints.HINT_CACHEABLE, true);
+            query.setHint(HibernateHints.HINT_CACHEABLE, true);
             List<StaticAsset> response = query.getResultList();
             if (response.size() > 0) {
                 return response.get(0);
