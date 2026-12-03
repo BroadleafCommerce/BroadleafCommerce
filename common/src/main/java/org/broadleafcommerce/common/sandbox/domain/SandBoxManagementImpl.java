@@ -26,7 +26,6 @@ import org.broadleafcommerce.common.presentation.AdminPresentationClass;
 import org.broadleafcommerce.common.presentation.PopulateToOneFieldsEnum;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 
 import java.io.Serial;
 
@@ -81,7 +80,6 @@ public class SandBoxManagementImpl implements AdminMainEntity, SandBoxManagement
     protected Long id;
 
     @OneToOne(targetEntity = SandBoxImpl.class, cascade = {CascadeType.ALL}, optional = false)
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL})
     @JoinColumn(name = "SANDBOX_ID")
     protected SandBox sandBox;
 

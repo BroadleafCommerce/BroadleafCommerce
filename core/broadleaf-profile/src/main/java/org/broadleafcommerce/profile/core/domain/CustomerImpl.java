@@ -45,7 +45,6 @@ import org.broadleafcommerce.common.presentation.override.PropertyType;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.io.Serial;
@@ -213,9 +212,7 @@ public class CustomerImpl implements Customer, AdminMainEntity, Previewable, Cus
     protected Map<String, CustomerAttribute> customerAttributes = new HashMap<>();
 
     @OneToMany(mappedBy = "customer", targetEntity = CustomerAddressImpl.class,
-            cascade = {CascadeType.ALL})
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
-            org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
+            cascade = {CascadeType.ALL}, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCustomerElements")
     @SQLRestriction("archived != 'Y'")
     @AdminPresentationCollection(friendlyName = "CustomerImpl_Customer_Addresses",
@@ -224,9 +221,7 @@ public class CustomerImpl implements Customer, AdminMainEntity, Previewable, Cus
     protected List<CustomerAddress> customerAddresses = new ArrayList<>();
 
     @OneToMany(mappedBy = "customer", targetEntity = CustomerPhoneImpl.class,
-            cascade = {CascadeType.ALL})
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
-            org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
+            cascade = {CascadeType.ALL}, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCustomerElements")
     @AdminPresentationCollection(friendlyName = "CustomerImpl_Customer_Phones",
             group = GroupName.ContactInfo, order = FieldOrder.PHONES,
@@ -234,9 +229,7 @@ public class CustomerImpl implements Customer, AdminMainEntity, Previewable, Cus
     protected List<CustomerPhone> customerPhones = new ArrayList<>();
 
     @OneToMany(mappedBy = "customer", targetEntity = CustomerPaymentImpl.class,
-            cascade = {CascadeType.ALL})
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
-            org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
+            cascade = {CascadeType.ALL}, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCustomerElements")
     @BatchSize(size = 50)
     @AdminPresentationCollection(friendlyName = "CustomerImpl_Customer_Payments",

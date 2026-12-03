@@ -66,7 +66,6 @@ import org.hibernate.Length;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.type.descriptor.jdbc.LongVarcharJdbcType;
@@ -345,7 +344,6 @@ public class CategoryImpl implements Category, Status, AdminMainEntity, Locatabl
 
     @OneToMany(mappedBy = "category", targetEntity = FeaturedProductImpl.class,
             cascade = {CascadeType.ALL}, orphanRemoval = true)
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL})
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCategoryRelationships")
     @OrderBy(value = "sequence")
     @BatchSize(size = 50)
@@ -359,8 +357,6 @@ public class CategoryImpl implements Category, Status, AdminMainEntity, Locatabl
 
     @OneToMany(mappedBy = "category", targetEntity = CrossSaleProductImpl.class,
             cascade = {CascadeType.ALL}, orphanRemoval = true)
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
-            org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCategoryRelationships")
     @OrderBy(value = "sequence")
     @AdminPresentationAdornedTargetCollection(friendlyName = "crossSaleProductsTitle", order = 2000,
@@ -373,7 +369,6 @@ public class CategoryImpl implements Category, Status, AdminMainEntity, Locatabl
 
     @OneToMany(mappedBy = "category", targetEntity = UpSaleProductImpl.class,
             cascade = {CascadeType.ALL}, orphanRemoval = true)
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL})
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCategoryRelationships")
     @OrderBy(value = "sequence")
     @AdminPresentationAdornedTargetCollection(friendlyName = "upsaleProductsTitle", order = 3000,

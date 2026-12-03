@@ -55,7 +55,6 @@ import org.broadleafcommerce.core.offer.domain.ProratedOrderItemAdjustmentImpl;
 import org.broadleafcommerce.core.order.service.type.OrderItemType;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 
 import java.io.Serial;
 import java.lang.reflect.Method;
@@ -255,7 +254,6 @@ public class OrderItemImpl implements OrderItem, Cloneable, AdminMainEntity, Cur
 
     @ElementCollection
     @CollectionTable(name = "BLC_ORDER_ITEM_CART_MESSAGE", joinColumns = @JoinColumn(name = "ORDER_ITEM_ID"))
-    @Cascade(org.hibernate.annotations.CascadeType.ALL)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blOrderElements")
     @Column(name = "CART_MESSAGE")
     protected List<String> cartMessages;

@@ -208,11 +208,9 @@ public class StructuredContentImpl implements StructuredContent, AdminMainEntity
             groupOrder = Presentation.Group.Order.Description)
     protected Integer priority;
     @OneToMany(fetch = FetchType.LAZY, targetEntity = StructuredContentItemCriteriaImpl.class,
-            cascade = {CascadeType.ALL})
+            cascade = {CascadeType.ALL}, orphanRemoval = true)
     @JoinTable(name = "BLC_QUAL_CRIT_SC_XREF", joinColumns = @JoinColumn(name = "SC_ID"),
             inverseJoinColumns = @JoinColumn(name = "SC_ITEM_CRITERIA_ID"))
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
-            org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
     @Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE, region = "blCMSElements")
     @IgnoreEnterpriseBehavior
     protected Set<StructuredContentItemCriteria> qualifyingItemCriteria = new HashSet<>();

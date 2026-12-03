@@ -35,7 +35,6 @@ import org.broadleafcommerce.openadmin.server.security.service.type.PermissionTy
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -126,7 +125,6 @@ public class AdminPermissionImpl implements AdminPermission {
     @OneToMany(mappedBy = "adminPermission",
             targetEntity = AdminPermissionQualifiedEntityImpl.class, cascade = {CascadeType.ALL},
             orphanRemoval = true)
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL})
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blAdminSecurity")
     @BatchSize(size = 50)
     @AdminPresentationCollection(addType = AddMethodType.LOOKUP,

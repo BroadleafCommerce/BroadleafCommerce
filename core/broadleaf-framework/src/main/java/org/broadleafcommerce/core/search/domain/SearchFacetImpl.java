@@ -40,7 +40,6 @@ import org.broadleafcommerce.common.presentation.override.AdminPresentationMerge
 import org.broadleafcommerce.common.presentation.override.PropertyType;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.SQLRestriction;
 
 import com.google.common.base.Strings;
@@ -150,8 +149,8 @@ public class SearchFacetImpl implements SearchFacet, Serializable, AdminMainEnti
             defaultValue = "false")
     protected Boolean canMultiselect = true;
 
-    @OneToMany(mappedBy = "searchFacet", targetEntity = SearchFacetRangeImpl.class, cascade = {CascadeType.ALL})
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL, org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
+    @OneToMany(mappedBy = "searchFacet", targetEntity = SearchFacetRangeImpl.class, cascade = {CascadeType.ALL},
+            orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blSearchElements")
     @SQLRestriction("ARCHIVED != 'Y' OR ARCHIVED IS NULL")
     @AdminPresentationCollection(addType = AddMethodType.PERSIST,
@@ -159,8 +158,8 @@ public class SearchFacetImpl implements SearchFacet, Serializable, AdminMainEnti
             group = GroupName.Ranges)
     protected List<SearchFacetRange> searchFacetRanges = new ArrayList<SearchFacetRange>();
 
-    @OneToMany(mappedBy = "searchFacet", targetEntity = RequiredFacetImpl.class, cascade = {CascadeType.ALL})
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL, org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
+    @OneToMany(mappedBy = "searchFacet", targetEntity = RequiredFacetImpl.class, cascade = {CascadeType.ALL},
+            orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blSearchElements")
     @AdminPresentationAdornedTargetCollection(targetObjectProperty = "requiredFacet", friendlyName = "requiredFacetTitle",
             gridVisibleFields = {"name", "label", "fieldType.indexField.field.friendlyName"},
