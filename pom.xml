@@ -57,7 +57,7 @@
         <groovy.version>5.0.8</groovy.version>
         <closure.compiler.version>v20240317</closure.compiler.version>
         <hsqldb.version>2.7.4</hsqldb.version>
-        <hibernate.version>7.4.17.Final</hibernate.version>
+        <hibernate.version>8.0.0.CR2</hibernate.version>
         <jakarta.version>6.1.0</jakarta.version>
         <jakarta-xml.version>4.0.5</jakarta-xml.version>
         <jakarta-xml-ws.version>4.0.3</jakarta-xml-ws.version>
@@ -614,6 +614,11 @@
                         <artifactId>hibernate-core</artifactId>
                     </exclusion>
                 </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy</artifactId>
+                <version>1.18.17</version>
             </dependency>
 
             <!-- Commons Libraries -->
