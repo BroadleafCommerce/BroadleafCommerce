@@ -18,7 +18,9 @@
 package org.broadleafcommerce.common.extensibility.jpa.hibernate;
 
 import org.broadleafcommerce.common.extensibility.jpa.copy.DirectCopyIgnorePattern;
-import org.hibernate.bytecode.enhance.spi.EnhancementContext;
+import org.hibernate.bytecode.enhance.spi.EnhancementModel;
+import org.hibernate.bytecode.enhance.spi.EnhancementOptions;
+import org.hibernate.bytecode.spi.BytecodeProvider;
 import org.hibernate.jpa.internal.enhance.EnhancingClassTransformerImpl;
 
 import java.security.ProtectionDomain;
@@ -35,8 +37,12 @@ public class BroadleafHibernateEnhancingClassTransformerImpl extends EnhancingCl
 
     private List<DirectCopyIgnorePattern> ignorePatterns;
 
-    public BroadleafHibernateEnhancingClassTransformerImpl(EnhancementContext enhancementContext) {
-        super(enhancementContext);
+    public BroadleafHibernateEnhancingClassTransformerImpl(
+            EnhancementModel enhancementModel,
+            EnhancementOptions enhancementOptions,
+            BytecodeProvider bytecodeProvider
+    ) {
+        super(enhancementModel, enhancementOptions, bytecodeProvider);
     }
 
     @Override

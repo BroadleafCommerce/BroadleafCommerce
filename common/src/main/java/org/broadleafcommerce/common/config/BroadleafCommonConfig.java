@@ -19,7 +19,10 @@ package org.broadleafcommerce.common.config;
 
 import org.broadleafcommerce.common.extensibility.jpa.copy.DirectCopyIgnorePattern;
 import org.broadleafcommerce.common.extensibility.jpa.hibernate.BroadleafHibernateEnhancingClassTransformerImpl;
-import org.hibernate.bytecode.enhance.spi.EnhancementContext;
+import org.hibernate.bytecode.enhance.spi.EnhancementModel;
+import org.hibernate.bytecode.enhance.spi.EnhancementOptions;
+import org.hibernate.bytecode.spi.BytecodeProvider;
+import org.hibernate.bytecode.spi.ClassTransformer;
 import org.hibernate.jpa.HibernatePersistenceProvider;
 import org.hibernate.jpa.boot.internal.EntityManagerFactoryBuilderImpl;
 import org.hibernate.jpa.boot.internal.PersistenceUnitInfoDescriptor;
@@ -71,10 +74,17 @@ public class BroadleafCommonConfig {
                                 return mergedClassesAndPackages;
                             }
 
-                            public void pushClassTransformer(EnhancementContext enhancementContext) {
-                                BroadleafHibernateEnhancingClassTransformerImpl classTransformer = new BroadleafHibernateEnhancingClassTransformerImpl(enhancementContext);
+                            public ClassTransformer pushClassTransformer(
+                                    EnhancementModel enhancementModel,
+                                    EnhancementOptions enhancementOptions,
+                                    BytecodeProvider bytecodeProvider
+                            ) {
+                                BroadleafHibernateEnhancingClassTransformerImpl classTransformer =
+                                        new BroadleafHibernateEnhancingClassTransformerImpl(
+                                                enhancementModel, enhancementOptions, bytecodeProvider);
                                 classTransformer.setIgnorePatterns(ignorePatterns);
                                 info.addTransformer(classTransformer);
+                                return classTransformer;
                             }
                         }, properties)).build();
                     }
