@@ -328,7 +328,6 @@ public class SkuImpl implements Sku, SkuAdminPresentation {
     //and during flush there will be exception about shared collection in sku.skuPriceData
     @ManyToOne(optional = true, targetEntity = ProductImpl.class, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "DEFAULT_PRODUCT_ID", foreignKey = @ForeignKey(NO_CONSTRAINT))
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blProducts")
     @IgnoreEnterpriseBehavior
     protected Product defaultProduct;
 

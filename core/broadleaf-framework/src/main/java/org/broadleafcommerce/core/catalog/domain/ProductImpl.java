@@ -227,7 +227,6 @@ public class ProductImpl implements Product, ProductAdminPresentation, Status, A
     protected String manufacturer;
 
     @ManyToOne(targetEntity = SkuImpl.class, cascade = {CascadeType.ALL})
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blProducts")
     @Cascade(value = {org.hibernate.annotations.CascadeType.ALL})
     @JoinColumn(name = "DEFAULT_SKU_ID", foreignKey = @ForeignKey(NO_CONSTRAINT))
     @ClonePolicy(toOneProperty = "defaultProduct")

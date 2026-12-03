@@ -81,7 +81,6 @@ public class SandBoxManagementImpl implements AdminMainEntity, SandBoxManagement
     protected Long id;
 
     @OneToOne(targetEntity = SandBoxImpl.class, cascade = {CascadeType.ALL}, optional = false)
-    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blSandBoxElements")
     @Cascade(value = {org.hibernate.annotations.CascadeType.ALL})
     @JoinColumn(name = "SANDBOX_ID")
     protected SandBox sandBox;
