@@ -17,9 +17,9 @@
   #L%
   -->
 
-<entity-mappings xmlns="http://java.sun.com/xml/ns/persistence/orm"
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://java.sun.com/xml/ns/persistence/orm http://java.sun.com/xml/ns/persistence/orm_2_0.xsd" version="2.0">
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm https://jakarta.ee/xml/ns/persistence/orm/orm_4_0.xsd" version="4.0">
 
     <named-query name="BC_READ_ORDERS_BY_CUSTOMER_ID" >
         <query>SELECT order FROM org.broadleafcommerce.core.order.domain.Order order
@@ -80,28 +80,28 @@
         </query>
     </named-query>
 
-    <named-query name="BC_ORDER_LOCK_ACQUIRE">
-        <query>
+    <named-query name="BC_READ_ORDERS_BY_EMAIL" >
+        <query>SELECT order FROM org.broadleafcommerce.core.order.domain.Order order
+            WHERE order.emailAddress = :email</query>
+    </named-query>
+
+    <named-statement name="BC_ORDER_LOCK_ACQUIRE">
+        <statement>
             UPDATE org.broadleafcommerce.core.order.domain.OrderLockImpl orderLock
             SET orderLock.locked = cast('Y' as character), orderLock.lastUpdated = :currentTime
             WHERE orderLock.orderLockPK.orderId = :orderId
               AND (orderLock.locked = cast('N' as character) OR orderLock.lastUpdated &lt; :timeout)
               AND orderLock.orderLockPK.key = :key
-        </query>
-    </named-query>
+        </statement>
+    </named-statement>
 
-    <named-query name="BC_ORDER_LOCK_RELEASE">
-        <query>
+    <named-statement name="BC_ORDER_LOCK_RELEASE">
+        <statement>
             UPDATE org.broadleafcommerce.core.order.domain.OrderLockImpl orderLock
             SET orderLock.locked = cast('N' as character)
             WHERE orderLock.orderLockPK.orderId = :orderId
                AND orderLock.orderLockPK.key = :key
-        </query>
-    </named-query>
-
-    <named-query name="BC_READ_ORDERS_BY_EMAIL" >
-        <query>SELECT order FROM org.broadleafcommerce.core.order.domain.Order order
-            WHERE order.emailAddress = :email</query>
-    </named-query>
+        </statement>
+    </named-statement>
 
 </entity-mappings>

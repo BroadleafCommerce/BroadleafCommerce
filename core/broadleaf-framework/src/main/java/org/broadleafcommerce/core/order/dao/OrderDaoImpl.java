@@ -491,7 +491,6 @@ public class OrderDaoImpl implements OrderDao {
         q.setParameter("timeout", orderLockTimeToLive == -1L
                 ? orderLockTimeToLive
                 : System.currentTimeMillis() - orderLockTimeToLive);
-        q.setHint(HibernateHints.HINT_CACHEABLE, false);
         int rowsAffected = q.executeUpdate();
 
         return rowsAffected == 1;
@@ -507,7 +506,6 @@ public class OrderDaoImpl implements OrderDao {
                     Query q = em.createNamedQuery("BC_ORDER_LOCK_RELEASE");
                     q.setParameter("orderId", order.getId());
                     q.setParameter("key", getOrderLockKey());
-                    q.setHint(HibernateHints.HINT_CACHEABLE, false);
                     int rowsAffected = q.executeUpdate();
                     response[0] = rowsAffected == 1;
                 }

@@ -17,9 +17,9 @@
   #L%
   -->
 
-<entity-mappings xmlns="http://java.sun.com/xml/ns/persistence/orm"
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                 xsi:schemaLocation="http://java.sun.com/xml/ns/persistence/orm http://java.sun.com/xml/ns/persistence/orm_2_0.xsd" version="2.0">
+                 xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm https://jakarta.ee/xml/ns/persistence/orm/orm_4_0.xsd" version="4.0">
 
     <named-query name="BC_READ_MODULE_CONFIG_BY_TYPE" >
         <query>SELECT config FROM org.broadleafcommerce.common.config.domain.AbstractModuleConfiguration config
@@ -38,11 +38,11 @@
         </query>
     </named-query>
     
-    <named-query name="BC_BATCH_UPDATE_MODULE_CONFIG_DEFAULT" >
-        <query>UPDATE org.broadleafcommerce.common.config.domain.AbstractModuleConfiguration config
+    <named-statement name="BC_BATCH_UPDATE_MODULE_CONFIG_DEFAULT">
+        <statement>UPDATE org.broadleafcommerce.common.config.domain.AbstractModuleConfiguration config
                SET config.isDefault = false
                WHERE config.configType = :configType
-        </query>
-    </named-query>
+        </statement>
+    </named-statement>
 
 </entity-mappings>

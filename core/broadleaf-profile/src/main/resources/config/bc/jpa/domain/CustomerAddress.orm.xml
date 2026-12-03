@@ -17,9 +17,9 @@
   #L%
   -->
 
-<entity-mappings xmlns="http://java.sun.com/xml/ns/persistence/orm"
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://java.sun.com/xml/ns/persistence/orm http://java.sun.com/xml/ns/persistence/orm_2_0.xsd" version="2.0">
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm https://jakarta.ee/xml/ns/persistence/orm/orm_4_0.xsd" version="4.0">
 
     <named-query name="BC_READ_ACTIVE_CUSTOMER_ADDRESSES_BY_CUSTOMER_ID" >
         <query>SELECT ca FROM org.broadleafcommerce.profile.core.domain.CustomerAddressImpl ca
@@ -42,12 +42,12 @@
     	</query>
     </named-query>
     
-    <named-query name="BC_CLEAR_DEFAULT_ADDRESS_BY_IDS">
-    	<query>
+    <named-statement name="BC_CLEAR_DEFAULT_ADDRESS_BY_IDS">
+    	<statement>
     		UPDATE org.broadleafcommerce.profile.core.domain.AddressImpl a
             SET a.isDefault = false
             WHERE a.id in :addressIds
-    	</query>
-    </named-query>
+    	</statement>
+    </named-statement>
     
 </entity-mappings>
