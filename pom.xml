@@ -1043,9 +1043,18 @@
                         <groupId>org.eclipse.jetty.http2</groupId>
                         <artifactId>*</artifactId>
                     </exclusion>
+                    <exclusion>
+                        <groupId>dnsjava</groupId>
+                        <artifactId>dnsjava</artifactId>
+                    </exclusion>
                 </exclusions>
             </dependency>
-            <!-- Override jetty and netty versions coming from solr-->
+            <!-- Override vulnerable versions coming from solr-->
+            <dependency>
+                <groupId>dnsjava</groupId>
+                <artifactId>dnsjava</artifactId>
+                <version>3.6.3</version>
+            </dependency>
             <dependency>
                 <groupId>org.eclipse.jetty.http2</groupId>
                 <artifactId>http2-parent</artifactId>
@@ -1446,13 +1455,22 @@
                         <groupId>org.apache.httpcomponents.client5</groupId>
                         <artifactId>httpclient5</artifactId>
                     </exclusion>
+                    <exclusion>
+                        <groupId>org.apache.httpcomponents.core5</groupId>
+                        <artifactId>httpcore5</artifactId>
+                    </exclusion>
                 </exclusions>
             </dependency>
-            <!-- Override httpclient5 version coming from antisamy-->
+            <!-- Override httpclient5 and httpcore5 versions coming from antisamy-->
             <dependency>
                 <groupId>org.apache.httpcomponents.client5</groupId>
                 <artifactId>httpclient5</artifactId>
                 <version>5.6.5</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5</artifactId>
+                <version>5.4.4</version>
             </dependency>
             <dependency>
                 <groupId>org.owasp.esapi</groupId>
