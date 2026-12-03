@@ -17,6 +17,9 @@
  */
 package org.broadleafcommerce.core.order.service;
 
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
 import org.broadleafcommerce.core.catalog.domain.Product;
 import org.broadleafcommerce.core.catalog.domain.ProductImpl;
 import org.broadleafcommerce.core.catalog.domain.ProductOption;
@@ -26,6 +29,11 @@ import org.broadleafcommerce.core.catalog.domain.ProductOptionValueImpl;
 import org.broadleafcommerce.core.catalog.domain.ProductOptionXref;
 import org.broadleafcommerce.core.catalog.domain.ProductOptionXrefImpl;
 import org.broadleafcommerce.core.catalog.service.type.ProductOptionType;
+import org.broadleafcommerce.core.catalog.service.type.ProductOptionValidationType;
+import org.broadleafcommerce.core.order.service.exception.ProductOptionValidationException;
+import org.junit.Before;
+import org.junit.Test;
+import org.springframework.core.env.StandardEnvironment;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,18 +41,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import junit.framework.TestCase;
-
 /**
- * Unit tests for {@link ProductOptionValidationServiceImpl#validateProductOptionAttributes(Product, Map)}.
+ * Unit tests for {@link ProductOptionValidationServiceImpl}.
  */
-public class ProductOptionValidationServiceImplTest extends TestCase {
+public class ProductOptionValidationServiceImplTest {
 
     private ProductOptionValidationServiceImpl service;
 
-    @Override
-    protected void setUp() {
+    @Before
+    public void setUp() {
         service = new ProductOptionValidationServiceImpl();
+        service.environment = new StandardEnvironment();
     }
 
     /**
@@ -88,15 +95,18 @@ public class ProductOptionValidationServiceImplTest extends TestCase {
         return attributes;
     }
 
+    @Test
     public void testUnknownAttributeIsSkipped() {
         // not a product option on the product; it is a custom order item attribute and must not be rejected
         service.validateProductOptionAttributes(buildProduct(), attributes("size", "L"));
     }
 
+    @Test
     public void testAllowedOptionValuePasses() {
         service.validateProductOptionAttributes(buildProduct(), attributes("color", "Red"));
     }
 
+    @Test
     public void testDisallowedOptionValueIsRejected() {
         try {
             service.validateProductOptionAttributes(buildProduct(), attributes("color", "Purple"));
@@ -106,6 +116,7 @@ public class ProductOptionValidationServiceImplTest extends TestCase {
         }
     }
 
+    @Test
     public void testUnknownAttributeSkippedButKnownOptionStillValidated() {
         try {
             service.validateProductOptionAttributes(buildProduct(), attributes("size", "L", "color", "Purple"));
@@ -115,14 +126,17 @@ public class ProductOptionValidationServiceImplTest extends TestCase {
         }
     }
 
+    @Test
     public void testFreeTextOptionValuePasses() {
         service.validateProductOptionAttributes(buildProduct(), attributes("monogram", "ABC"));
     }
 
+    @Test
     public void testEmptyValueOnEnumeratedOptionPasses() {
         service.validateProductOptionAttributes(buildProduct(), attributes("color", ""));
     }
 
+    @Test
     public void testNonEnumeratedOptionTypeIsExcludedEvenWithAllowedValues() {
         ProductImpl product = new ProductImpl();
         product.setId(1L);
@@ -137,7 +151,40 @@ public class ProductOptionValidationServiceImplTest extends TestCase {
         service.validateProductOptionAttributes(product, attributes("engraving", "Anything"));
     }
 
+    @Test
     public void testNullProductIsIgnored() {
         service.validateProductOptionAttributes(null, attributes("color", "Purple"));
     }
+
+    @Test
+    public void emptyValidationStringAcceptsAnyValue() {
+        assertTrue(service.validate(regexOption(""), "Soccer"));
+    }
+
+    @Test
+    public void nonMatchingValueIsRejectedForRealRegex() {
+        try {
+            service.validate(regexOption("[0-9]+"), "Soccer");
+            fail("Expected a ProductOptionValidationException: 'Soccer' does not match [0-9]+");
+        } catch (ProductOptionValidationException expected) {
+            // expected
+        }
+    }
+
+    @Test
+    public void matchingValueIsAcceptedForRealRegex() {
+        assertTrue(service.validate(regexOption("[A-Za-z]+"), "Soccer"));
+    }
+
+    private ProductOption regexOption(String validationString) {
+        ProductOption option = new ProductOptionImpl();
+        option.setAttributeName("sport");
+        option.setRequired(false);
+        option.setProductOptionValidationType(ProductOptionValidationType.REGEX);
+        option.setValidationString(validationString);
+        option.setErrorCode("INVALID_SPORT");
+        option.setErrorMessage("Invalid value");
+        return option;
+    }
+
 }
