@@ -20,45 +20,11 @@ package org.broadleafcommerce.common.dialect;
 import org.hibernate.dialect.HSQLDialect;
 
 /**
- * A HSQL DB dialect specifically for the demo. In the demo use case, the database is empty on startup and does not
- * require table drops. Removing the table drop phase stops a number of HHH000389 level Hibernate errors from being
- * emitted to the console. While these exceptions are harmless, their occurrence should be avoided.
+ * A HSQL DB dialect for the demo. Hibernate's {@link HSQLDialect} already skips the constraint drop phase, cascades
+ * table drops and places {@code if exists} before the table name, so this class keeps no overrides. It is retained
+ * so that existing {@code hibernate.dialect} configurations continue to work.
  *
  * @author Jeff Fischer
  */
 public class DemoHSQLDialect extends HSQLDialect {
-
-    /**
-     * To avoid seeing all of the hibernate errors on first startup, disable dropping constraints.
-     */
-    @Override
-    public boolean dropConstraints() {
-        return false;
-    }
-
-    /**
-     * Since we aren't dropping constraints anymore, we must cascade when dropping tables to avoid violating FKs.
-     */
-    @Override
-    public String getCascadeConstraintsString() {
-        return " cascade ";
-    }
-
-    /**
-     * Due to HSQL syntax and the way {@link org.hibernate.dialect.Dialect#getDropTableString(String)} arranges the
-     * statements, we must put the {@code if exists} before the table name.
-     */
-    @Override
-    public boolean supportsIfExistsBeforeTableName() {
-        return true;
-    }
-
-    /**
-     * @see #supportsIfExistsBeforeTableName()
-     */
-    @Override
-    public boolean supportsIfExistsAfterTableName() {
-        return false;
-    }
-
 }
