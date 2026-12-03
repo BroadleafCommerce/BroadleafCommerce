@@ -39,7 +39,6 @@ import org.broadleafcommerce.openadmin.audit.AdminAuditableListener;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -218,8 +217,6 @@ public class StaticAssetImpl implements StaticAsset, AdminMainEntity, StaticAsse
     @JoinTable(name = "BLC_ASSET_DESC_MAP", joinColumns = @JoinColumn(name = "STATIC_ASSET_ID"),
             inverseJoinColumns = @JoinColumn(name = "STATIC_ASSET_DESC_ID"))
     @MapKeyColumn(name = "MAP_KEY")
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
-            org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCMSElements")
     @BatchSize(size = 20)
     @AdminPresentationMap(

@@ -43,7 +43,6 @@ import org.broadleafcommerce.openadmin.audit.AdminAuditableListener;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.hibernate.annotations.Cascade;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -242,8 +241,6 @@ public class StructuredContentImpl implements StructuredContent, AdminMainEntity
             joinColumns = @JoinColumn(name = "BLC_SC_SC_ID", referencedColumnName = "SC_ID"),
             inverseJoinColumns = @JoinColumn(name = "SC_RULE_ID",
                     referencedColumnName = "SC_RULE_ID"))
-    @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
-            org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
     @MapKeyColumn(name = "MAP_KEY", nullable = false)
     @Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE, region = "blCMSElements")
     @IgnoreEnterpriseBehavior
