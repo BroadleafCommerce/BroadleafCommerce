@@ -221,8 +221,8 @@ public class SolrSearchServiceImpl implements SearchService, DisposableBean {
         SolrQuery solrQuery = new SolrQuery()
                 .setQuery(searchCriteria.getQuery())
                 .setRows(searchCriteria.getPageSize())
-                .setStart((start) * searchCriteria.getPageSize())
-                .setRequestHandler(searchCriteria.getRequestHandler());
+                .setStart((start) * searchCriteria.getPageSize());
+        applyRequestHandler(solrQuery, searchCriteria.getRequestHandler());
 
         solrQuery.setFields(shs.getIndexableIdFieldName());
         if (filterQueries != null) {
@@ -308,6 +308,26 @@ public class SolrSearchServiceImpl implements SearchService, DisposableBean {
         result.setProducts(products);
 
         return result;
+    }
+
+    /**
+     * Applies the request handler to the {@link SolrQuery} only when it is a syntactically safe handler path.
+     * The request handler controls the Solr endpoint the query is issued against, so this guards the Solr
+     * request path against traversal (e.g. "/../admin/cores") and request-parameter injection regardless of
+     * how the {@link SearchCriteria} was populated. A blank handler is left unset so Solr uses its default.
+     *
+     * @param solrQuery the query being built
+     * @param requestHandler the request handler from the search criteria
+     */
+    protected void applyRequestHandler(SolrQuery solrQuery, String requestHandler) {
+        if (StringUtils.isBlank(requestHandler)) {
+            return;
+        }
+        if (SearchCriteria.SAFE_REQUEST_HANDLER_PATTERN.matcher(requestHandler).matches()) {
+            solrQuery.setRequestHandler(requestHandler);
+        } else if (LOG.isWarnEnabled()) {
+            LOG.warn("Ignoring an unsafe Solr request handler on the search criteria; it will not be sent to Solr.");
+        }
     }
 
     protected void filterProductsBasedOnInactiveCategory(List<Product> products, Category category) {
