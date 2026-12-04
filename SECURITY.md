@@ -3,7 +3,7 @@
 ## Reporting a Vulnerability
 
 Please **do not** report security vulnerabilities through public GitHub issues, discussions, or pull requests.
-Instead, please report vulnerabilities privately using one of the following methods:
+Instead, please report vulnerabilities privately to our support team.
 
 - **Email:** Send details to **support@broadleafcommerce.com**.
 
