@@ -55,8 +55,8 @@
         <logback.version>1.6.8</logback.version>
         <slf4j.version>2.0.20</slf4j.version>
         <jakarta.version>6.1.0</jakarta.version>
-        <broadleaf-presentation.version>3.0.5-SNAPSHOT</broadleaf-presentation.version>
-        <hsqldb.database.starter.version>3.0.4-SNAPSHOT</hsqldb.database.starter.version>
+        <broadleaf-presentation.version>2.0.4-SNAPSHOT</broadleaf-presentation.version>
+        <hsqldb.database.starter.version>3.0.5-SNAPSHOT</hsqldb.database.starter.version>
         <closure.compiler.version>v20240317</closure.compiler.version>
         <geb.version>7.0</geb.version>
         <gpg.plugin.version>3.2.8</gpg.plugin.version>
