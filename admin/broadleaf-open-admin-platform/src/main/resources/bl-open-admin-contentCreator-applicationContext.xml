@@ -39,6 +39,7 @@
         <property name="sourceList">
             <list>
                 <ref bean="blArchiveStatusPersistenceEventHandler" />
+                <ref bean="blSeoFieldPersistenceManagerEventHandler" />
             </list>
         </property>
     </bean>
