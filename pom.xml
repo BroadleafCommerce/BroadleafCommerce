@@ -256,7 +256,7 @@
                     <inceptionYear>2009</inceptionYear>
                     <licenseName>blc_dual</licenseName>
                     <licenseResolver>${project.uri}/licenses</licenseResolver>
-                    <canUpdateCopyright>true</canUpdateCopyright>
+                    <canUpdateCopyright>false</canUpdateCopyright>
                     <excludes>
                         <exclude>**/*.sql</exclude>
                         <exclude>**/*.html</exclude>
