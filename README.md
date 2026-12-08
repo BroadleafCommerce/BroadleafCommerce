@@ -13,7 +13,7 @@ There are three editions of Broadleaf:
 
 ## CE Dual License
 
-Broadleaf Commerce core is released under a dual license format. It may be used under the terms of the Fair Use License 1.0 (http://license.broadleafcommerce.org/fair_use_license-1.0.txt) unless the restrictions on use therein are violated and require payment to Broadleaf, in which case the Broadleaf End User License Agreement (EULA), Version 1.1 (http://license.broadleafcommerce.org/commercial_license-1.1.txt) shall apply. Alternatively, the Commercial License may be replaced with a mutually agreed upon license between you and Broadleaf Commerce.
+Broadleaf Commerce core is released under a dual license format. It may be used under the terms of [the Fair Use License 1.0](http://license.broadleafcommerce.org/fair_use_license-1.0.txt) unless the restrictions on use therein are violated and require payment to Broadleaf, in which case [the Broadleaf End User License Agreement (EULA), Version 1.1](http://license.broadleafcommerce.org/commercial_license-1.1.txt) shall apply. Alternatively, the Commercial License may be replaced with a mutually agreed upon license between you and Broadleaf Commerce.
 
 ## Getting Started
 
@@ -111,3 +111,6 @@ managing static pages and content. We also include a powerful content targeting 
 business users to dynamically drive the most appropriate content to users.
 
 Please [contact us](http://broadleafcommerce.com/contact) for information.
+
+## Security
+Please refer to our [policy](https://github.com/BroadleafCommerce/BroadleafCommerce/security/policy) to report any security vulnerabilities.
