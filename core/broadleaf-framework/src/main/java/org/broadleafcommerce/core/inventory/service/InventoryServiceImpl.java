@@ -43,8 +43,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -205,12 +207,9 @@ public class InventoryServiceImpl implements ContextualInventoryService {
     }
 
     protected void decrementSku(Map<Sku, Integer> skuQuantities, Map<String, Object> context) throws InventoryUnavailableException {
-        for (Entry<Sku, Integer> entry : skuQuantities.entrySet()) {
+        for (Entry<Sku, Integer> entry : sortForLocking(skuQuantities)) {
             Sku sku = entry.getKey();
-            Sku skuForInventory = sku;
-            if (sku.getProduct().getEnableDefaultSkuInInventory()) {
-                skuForInventory = sku.getProduct().getDefaultSku();
-            }
+            Sku skuForInventory = getSkuForInventory(sku);
             Integer quantity = entry.getValue();
             if (quantity == null || quantity < 1) {
                 throw new IllegalArgumentException("Quantity " + quantity + " is not valid. Must be greater than zero and not null.");
@@ -260,13 +259,9 @@ public class InventoryServiceImpl implements ContextualInventoryService {
     }
 
     protected void incrementSku(Map<Sku, Integer> skuQuantities, Map<String, Object> context) {
-        for (Entry<Sku, Integer> entry : skuQuantities.entrySet()) {
+        for (Entry<Sku, Integer> entry : sortForLocking(skuQuantities)) {
             Sku sku = entry.getKey();
-
-            Sku skuForInventory = sku;
-            if (sku.getProduct().getEnableDefaultSkuInInventory()) {
-                skuForInventory = sku.getProduct().getDefaultSku();
-            }
+            Sku skuForInventory = getSkuForInventory(sku);
             Integer quantity = entry.getValue();
             if (quantity == null || quantity < 1) {
                 throw new IllegalArgumentException("Quantity " + quantity + " is not valid. Must be greater than zero and not null.");
@@ -287,6 +282,24 @@ public class InventoryServiceImpl implements ContextualInventoryService {
                 LOG.info("Not incrementing inventory as the Sku has been marked as always available");
             }
         }
+    }
+
+    /**
+     * Orders the entries by the id of the {@code Sku} whose row is locked, so that concurrent transactions touching the
+     * same skus lock their rows in the same order and cannot deadlock each other.
+     */
+    protected List<Entry<Sku, Integer>> sortForLocking(Map<Sku, Integer> skuQuantities) {
+        List<Entry<Sku, Integer>> entries = new ArrayList<>(skuQuantities.entrySet());
+        entries.sort(Comparator.comparing(entry -> getSkuForInventory(entry.getKey()).getId(),
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return entries;
+    }
+
+    protected Sku getSkuForInventory(Sku sku) {
+        if (sku.getProduct().getEnableDefaultSkuInInventory()) {
+            return sku.getProduct().getDefaultSku();
+        }
+        return sku;
     }
 
     @Override

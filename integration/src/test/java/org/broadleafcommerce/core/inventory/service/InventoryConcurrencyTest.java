@@ -29,6 +29,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CyclicBarrier;
@@ -109,8 +111,70 @@ public class InventoryConcurrencyTest extends CommonSetupBaseTest {
                 "Lost update: accepted " + accepted.get() + " orders but quantity left is " + finalQuantity);
     }
 
+    /**
+     * Two carts holding the same skus in opposite order must lock the sku rows in the same order, otherwise the database
+     * aborts one of the transactions with a deadlock. HSQLDB does not detect this deadlock, so the case only fails
+     * without the lock ordering on PostgreSQL or MySQL.
+     */
+    @Test(groups = "testInventoryConcurrency")
+    public void testConcurrentMultiSkuDecrementsInOppositeOrderDoNotDeadlock() throws Exception {
+        Long firstSkuId = createInventorySku("Inventory Concurrency First Product", CHECKOUTS);
+        Long secondSkuId = createInventorySku("Inventory Concurrency Second Product", CHECKOUTS);
+        EntityManagerFactory emf = transactionManager.getEntityManagerFactory();
+
+        CyclicBarrier allSkusLoaded = new CyclicBarrier(CHECKOUTS);
+        AtomicInteger accepted = new AtomicInteger();
+        List<Throwable> failures = Collections.synchronizedList(new ArrayList<>());
+        ExecutorService pool = Executors.newFixedThreadPool(CHECKOUTS);
+        List<Future<?>> checkouts = new ArrayList<>();
+        try {
+            for (int i = 0; i < CHECKOUTS; i++) {
+                boolean firstSkuFirst = i % 2 == 0;
+                checkouts.add(pool.submit(() -> {
+                    EntityManager em = emf.createEntityManager();
+                    TransactionSynchronizationManager.bindResource(emf, new EntityManagerHolder(em));
+                    try {
+                        Sku firstSku = em.find(SkuImpl.class, firstSkuId);
+                        Sku secondSku = em.find(SkuImpl.class, secondSkuId);
+                        firstSku.getProduct();
+                        secondSku.getProduct();
+                        Map<Sku, Integer> skuQuantities = new LinkedHashMap<>();
+                        skuQuantities.put(firstSkuFirst ? firstSku : secondSku, 1);
+                        skuQuantities.put(firstSkuFirst ? secondSku : firstSku, 1);
+                        allSkusLoaded.await(30, TimeUnit.SECONDS);
+                        try {
+                            inventoryService.decrementInventory(skuQuantities, null);
+                            accepted.incrementAndGet();
+                        } catch (Exception e) {
+                            failures.add(e);
+                        }
+                    } finally {
+                        TransactionSynchronizationManager.unbindResource(emf);
+                        EntityManagerFactoryUtils.closeEntityManager(em);
+                    }
+                    return null;
+                }));
+            }
+            for (Future<?> checkout : checkouts) {
+                checkout.get(60, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertTrue(failures.isEmpty(), failures.size() + " checkouts failed, first failure: "
+                + (failures.isEmpty() ? null : failures.get(0)));
+        assertEquals(accepted.get(), CHECKOUTS);
+        assertEquals(readQuantityAvailable(emf, firstSkuId).intValue(), 0);
+        assertEquals(readQuantityAvailable(emf, secondSkuId).intValue(), 0);
+    }
+
     protected Long createInventorySku(int quantity) {
-        Product product = addTestProduct("Inventory Concurrency Product", "Inventory Concurrency");
+        return createInventorySku("Inventory Concurrency Product", quantity);
+    }
+
+    protected Long createInventorySku(String productName, int quantity) {
+        Product product = addTestProduct(productName, "Inventory Concurrency");
         Sku sku = product.getDefaultSku();
         sku.setInventoryType(InventoryType.CHECK_QUANTITY);
         sku.setQuantityAvailable(quantity);
