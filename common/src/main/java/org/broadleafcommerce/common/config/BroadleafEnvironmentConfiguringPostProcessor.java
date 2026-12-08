@@ -17,13 +17,13 @@
  */
 package org.broadleafcommerce.common.config;
 
+import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.env.EnvironmentPostProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
  * <p>
- * This is by default added into {@code META-INF/spring.factories} with the {@link org.springframework.boot.env.EnvironmentPostProcessor} key.
+ * This is by default added into {@code META-INF/spring.factories} with the {@link org.springframework.boot.EnvironmentPostProcessor} key.
  * In non-boot applications refer to {@link org.broadleafcommerce.common.config.BroadleafEnvironmentConfiguringApplicationListener}
  *
  * @author Jay Aisenbrey (cja769)
