@@ -27,6 +27,7 @@ import org.broadleafcommerce.common.event.BroadleafSystemEventDetail;
 import org.broadleafcommerce.common.extension.ExtensionResultHolder;
 import org.broadleafcommerce.common.extension.ExtensionResultStatusType;
 import org.broadleafcommerce.common.util.TransactionUtils;
+import org.broadleafcommerce.core.catalog.dao.SkuDao;
 import org.broadleafcommerce.core.catalog.domain.Sku;
 import org.broadleafcommerce.core.catalog.service.CatalogService;
 import org.broadleafcommerce.core.inventory.service.type.InventoryType;
@@ -42,8 +43,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,6 +64,9 @@ public class InventoryServiceImpl implements ContextualInventoryService {
 
     @Resource(name = "blInventoryServiceExtensionManager")
     protected InventoryServiceExtensionManager extensionManager;
+
+    @Resource(name = "blSkuDao")
+    protected SkuDao skuDao;
 
     @Autowired
     protected ApplicationContext applicationContext;
@@ -201,12 +207,9 @@ public class InventoryServiceImpl implements ContextualInventoryService {
     }
 
     protected void decrementSku(Map<Sku, Integer> skuQuantities, Map<String, Object> context) throws InventoryUnavailableException {
-        for (Entry<Sku, Integer> entry : skuQuantities.entrySet()) {
+        for (Entry<Sku, Integer> entry : sortForLocking(skuQuantities)) {
             Sku sku = entry.getKey();
-            Sku skuForInventory = sku;
-            if (sku.getProduct().getEnableDefaultSkuInInventory()) {
-                skuForInventory = sku.getProduct().getDefaultSku();
-            }
+            Sku skuForInventory = getSkuForInventory(sku);
             Integer quantity = entry.getValue();
             if (quantity == null || quantity < 1) {
                 throw new IllegalArgumentException("Quantity " + quantity + " is not valid. Must be greater than zero and not null.");
@@ -214,6 +217,9 @@ public class InventoryServiceImpl implements ContextualInventoryService {
 
             if (checkBasicAvailablility(skuForInventory)) {
                 if (InventoryType.CHECK_QUANTITY.equals(skuForInventory.getInventoryType())) {
+                    if (TransactionSynchronizationManager.isActualTransactionActive() && skuForInventory.getId() != null) {
+                        skuForInventory.setQuantityAvailable(skuDao.readQuantityAvailableForUpdate(skuForInventory.getId()));
+                    }
                     Integer inventoryAvailable = retrieveQuantityAvailable(skuForInventory, context);
                     if (inventoryAvailable == null) {
                         return;
@@ -253,18 +259,17 @@ public class InventoryServiceImpl implements ContextualInventoryService {
     }
 
     protected void incrementSku(Map<Sku, Integer> skuQuantities, Map<String, Object> context) {
-        for (Entry<Sku, Integer> entry : skuQuantities.entrySet()) {
+        for (Entry<Sku, Integer> entry : sortForLocking(skuQuantities)) {
             Sku sku = entry.getKey();
-
-            Sku skuForInventory = sku;
-            if (sku.getProduct().getEnableDefaultSkuInInventory()) {
-                skuForInventory = sku.getProduct().getDefaultSku();
-            }
+            Sku skuForInventory = getSkuForInventory(sku);
             Integer quantity = entry.getValue();
             if (quantity == null || quantity < 1) {
                 throw new IllegalArgumentException("Quantity " + quantity + " is not valid. Must be greater than zero and not null.");
             }
             if (InventoryType.CHECK_QUANTITY.equals(sku.getInventoryType())) {
+                if (TransactionSynchronizationManager.isActualTransactionActive() && skuForInventory.getId() != null) {
+                    skuForInventory.setQuantityAvailable(skuDao.readQuantityAvailableForUpdate(skuForInventory.getId()));
+                }
                 Integer currentInventoryAvailable = retrieveQuantityAvailable(skuForInventory, context);
                 if (currentInventoryAvailable == null) {
                     throw new IllegalArgumentException("The current inventory for this Sku is null");
@@ -277,6 +282,24 @@ public class InventoryServiceImpl implements ContextualInventoryService {
                 LOG.info("Not incrementing inventory as the Sku has been marked as always available");
             }
         }
+    }
+
+    /**
+     * Orders the entries by the id of the {@code Sku} whose row is locked, so that concurrent transactions touching the
+     * same skus lock their rows in the same order and cannot deadlock each other.
+     */
+    protected List<Entry<Sku, Integer>> sortForLocking(Map<Sku, Integer> skuQuantities) {
+        List<Entry<Sku, Integer>> entries = new ArrayList<>(skuQuantities.entrySet());
+        entries.sort(Comparator.comparing(entry -> getSkuForInventory(entry.getKey()).getId(),
+                Comparator.nullsLast(Comparator.naturalOrder())));
+        return entries;
+    }
+
+    protected Sku getSkuForInventory(Sku sku) {
+        if (sku.getProduct().getEnableDefaultSkuInInventory()) {
+            return sku.getProduct().getDefaultSku();
+        }
+        return sku;
     }
 
     @Override
