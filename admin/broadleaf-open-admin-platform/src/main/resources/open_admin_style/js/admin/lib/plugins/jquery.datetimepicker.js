@@ -690,7 +690,6 @@
 			lazyInitTimer = 0,
 			createDateTimePicker,
 			destroyDateTimePicker,
-			_xdsoft_datetime,
 
 			lazyInit = function (input) {
 				input
@@ -729,6 +728,7 @@
 				yearselect = $('<div class="xdsoft_select xdsoft_yearselect"><div></div></div>'),
 				triggerAfterOpen = false,
 				XDSoft_datetime,
+				_xdsoft_datetime,
 				//scroll_element,
 				xchangeTimer,
 				timerclick,
