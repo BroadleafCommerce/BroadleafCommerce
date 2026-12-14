@@ -40,6 +40,15 @@
                         <goals>
                             <goal>test-jar</goal>
                         </goals>
+                        <configuration>
+                            <!-- The Solr integration tests are run only from this module -->
+                            <excludes>
+                                <exclude>org/broadleafcommerce/test/solr/**</exclude>
+                                <exclude>solr/**</exclude>
+                                <exclude>solr-test.properties</exclude>
+                                <exclude>simplelogger.properties</exclude>
+                            </excludes>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -159,8 +168,129 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <!-- Runs only the Solr integration tests (*SearchIT) against a real Solr server, see SolrTestServer -->
+            <id>solr-integration-tests</id>
+            <dependencies>
+                <!-- SolrJ 9 CloudSolrClient needs the Jetty 10 HTTP/2 client, which the root pom excludes from solr-solrj -->
+                <dependency>
+                    <groupId>org.eclipse.jetty.http2</groupId>
+                    <artifactId>http2-client</artifactId>
+                    <version>10.0.26</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty.http2</groupId>
+                    <artifactId>http2-http-client-transport</artifactId>
+                    <version>10.0.26</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-client</artifactId>
+                    <version>10.0.26</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-http</artifactId>
+                    <version>10.0.26</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-io</artifactId>
+                    <version>10.0.26</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-util</artifactId>
+                    <version>10.0.26</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-alpn-java-client</artifactId>
+                    <version>10.0.26</version>
+                    <scope>test</scope>
+                </dependency>
+                <!-- Routes application logging to the console so that indexing errors are visible -->
+                <dependency>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-simple</artifactId>
+                    <version>${slf4j.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <!-- The ZooKeeper client needs Netty, which broadleaf-framework excludes from zookeeper -->
+                <dependency>
+                    <groupId>io.netty</groupId>
+                    <artifactId>netty-handler</artifactId>
+                    <version>4.2.19.Final</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>default-test</id>
+                                <configuration>
+                                    <skip>true</skip>
+                                </configuration>
+                            </execution>
+                            <!-- One execution per mode: each needs its own JVM, Spring context and in-memory database -->
+                            <execution>
+                                <id>solr-standalone-tests</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>test</goal>
+                                </goals>
+                                <configuration>
+                                    <skipTests>false</skipTests>
+                                    <includes>
+                                        <include>**/SolrStandaloneSearchIT.java</include>
+                                    </includes>
+                                    <argLine>-Xmx1024m ${surefire.argLine}</argLine>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>solr-cloud-tests</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>test</goal>
+                                </goals>
+                                <configuration>
+                                    <skipTests>false</skipTests>
+                                    <includes>
+                                        <include>**/SolrCloudSearchIT.java</include>
+                                    </includes>
+                                    <argLine>-Xmx1024m ${surefire.argLine}</argLine>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
     <dependencies>
+        <!-- Lets the Solr integration tests install the Spring instrumentation agent at runtime -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-instrument</artifactId>
+            <version>${spring.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy-agent</artifactId>
+            <version>1.17.7</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.broadleafcommerce</groupId>
             <artifactId>broadleaf-profile</artifactId>

@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  #%L
+  BroadleafCommerce Integration
+  %%
+  Copyright (C) 2009 - 2026 Broadleaf Commerce
+  %%
+  Licensed under the Broadleaf Fair Use License Agreement, Version 1.0
+  (the "Fair Use License" located  at http://license.broadleafcommerce.org/fair_use_license-1.0.txt)
+  unless the restrictions on use therein are violated and require payment to Broadleaf in which case
+  the Broadleaf End User License Agreement (EULA), Version 1.1
+  (the "Commercial License" located at http://license.broadleafcommerce.org/commercial_license-1.1.txt)
+  shall apply.
+
+  Alternatively, the Commercial License may be replaced with a mutually agreed upon license (the "Custom License")
+  between you and Broadleaf Commerce. You may not use this file except in compliance with the applicable license.
+  #L%
+  -->
+
+<schema name="example" version="1.5">
+    <fields>
+        <!-- The _version_ field is required by SolrCloud -->
+        <field name="_version_" type="long" indexed="true" stored="true"/>
+
+        <field name="namespace" type="string" indexed="true" stored="true" docValues="true"/>
+        <field name="id" type="string" indexed="true" stored="true" docValues="true" />
+        <field name="productId" type="long" indexed="true" stored="true" docValues="true" />
+        <field name="skuId" type="long" indexed="true" stored="true" docValues="true" />
+        <field name="category" type="long" indexed="true" stored="true" multiValued="true" docValues="true" />
+        <field name="explicitCategory" type="long" indexed="true" stored="true" multiValued="true" docValues="true" />
+        <field name="searchable" type="text_general" indexed="true" stored="true" />
+        <field name="sandboxId" type="long" indexed="true" stored="true" docValues="true"/>
+        <field name="sandboxPriority" type="long" indexed="true" stored="true" docValues="true"/>
+        <field name="catalog_overrides" type="long" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <!-- points to the root document of a block of nested documents. Required for nested
+            document support, may be removed otherwise
+        -->
+        <field name="_root_" type="string" indexed="true" stored="false"/>
+
+        <dynamicField name="*_searchable" type="text_general" indexed="true" stored="true" />
+        <dynamicField name="*_i" type="int" indexed="true" stored="true" docValues="true"/>
+        <dynamicField name="*_is" type="int" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <dynamicField name="*_s" type="string" indexed="true" stored="true" docValues="true" />
+        <dynamicField name="*_ss" type="string" indexed="true" stored="true" multiValued="true" docValues="true" />
+        <dynamicField name="*_cs" type="string" indexed="true" stored="true" multiValued="true" docValues="true" />
+        <dynamicField name="*_l" type="long" indexed="true" stored="true" docValues="true"/>
+        <dynamicField name="*_ls" type="long" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <dynamicField name="*_t" type="text_general" indexed="true" stored="true" />
+        <dynamicField name="*_txt" type="text_general" indexed="true" stored="true" multiValued="true" />
+        <dynamicField name="*_b" type="boolean" indexed="true" stored="true" />
+        <dynamicField name="*_bs" type="boolean" indexed="true" stored="true" multiValued="true" />
+        <dynamicField name="*_d" type="double" indexed="true" stored="true" docValues="true" />
+        <dynamicField name="*_ds" type="double" indexed="true" stored="true" multiValued="true" docValues="true"/>
+        <dynamicField name="*_sort" type="double" indexed="true" stored="true" docValues="true" sortMissingLast="true"/>
+
+        <dynamicField name="*_p" type="tdouble" indexed="true" stored="true" docValues="true" />
+
+        <dynamicField name="*_dt" type="date" indexed="true" stored="true" docValues="true"/>
+        <dynamicField name="*_dts" type="date" indexed="true" stored="true" multiValued="true" docValues="true"/>
+
+        <!-- some trie-coded dynamic fields for faster range queries -->
+        <dynamicField name="*_ti" type="tint" indexed="true" stored="true" docValues="true" />
+        <dynamicField name="*_tl" type="tlong" indexed="true" stored="true" docValues="true" />
+        <dynamicField name="*_td" type="tdouble" indexed="true" stored="true" docValues="true" />
+        <dynamicField name="*_tdt" type="tdate" indexed="true" stored="true" docValues="true" />
+
+        <dynamicField name="*_tpa" type="text_partial" indexed="true" stored="true" />
+        <dynamicField name="*_tsl" type="text_soundslike" indexed="true" stored="true" />
+        <dynamicField name="*_tsy" type="text_synonyms" indexed="true" stored="true" />
+
+        <dynamicField name="*_tta" type="text_type_ahead" indexed="true" stored="true"/>
+        <dynamicField name="*_ttaw" type="text_type_ahead_words" indexed="true" stored="true"/>
+
+        <dynamicField name="*_tqost" type="quick_order_suggest_terms" indexed="true" stored="true"/>
+
+        <dynamicField name="*_tmg" type="text_managed_en" indexed="true" stored="true" />
+        <dynamicField name="*_tmg_en" type="text_managed_en" indexed="true" stored="true" />
+        <dynamicField name="*_tmg_es" type="text_managed_es" indexed="true" stored="true" />
+        <dynamicField name="*_tmg_fr" type="text_managed_fr" indexed="true" stored="true" />
+
+        <dynamicField name="*_ts" type="text_sortable" indexed="true" stored="true" />
+    </fields>
+
+    <uniqueKey>id</uniqueKey>
+
+    <types>
+        <!-- The StrField type is not analyzed, but indexed/stored verbatim. -->
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true" />
+
+        <!-- boolean type: "true" or "false" -->
+        <fieldType name="boolean" class="solr.BoolField" sortMissingLast="true" />
+
+        <!-- Default numeric field types. For faster range queries, consider the 
+            tint/tlong/tdouble types. -->
+        <fieldType name="int" class="solr.IntPointField" positionIncrementGap="0" />
+        <fieldType name="long" class="solr.LongPointField" positionIncrementGap="0" />
+        <fieldType name="double" class="solr.DoublePointField" positionIncrementGap="0" />
+
+        <!-- Numeric field types that index each value at various levels of precision 
+            to accelerate range queries when the number of values between the range endpoints 
+            is large. See the javadoc for NumericRangeQuery for internal implementation 
+            details. Smaller precisionStep values (specified in bits) will lead to more 
+            tokens indexed per value, slightly larger index size, and faster range queries. 
+            A precisionStep of 0 disables indexing at different precision levels. -->
+        <fieldType name="tint" class="solr.IntPointField" positionIncrementGap="0" />
+        <fieldType name="tlong" class="solr.LongPointField" positionIncrementGap="0" />
+        <fieldType name="tdouble" class="solr.DoublePointField" positionIncrementGap="0" />
+
+        <!-- The format for this date field is of the form 1995-12-31T23:59:59Z, 
+            and is a more restricted form of the canonical representation of dateTime 
+            http://www.w3.org/TR/xmlschema-2/#dateTime The trailing "Z" designates UTC 
+            time and is mandatory. Optional fractional seconds are allowed: 1995-12-31T23:59:59.999Z 
+            All other components are mandatory. Expressions can also be used to denote 
+            calculations that should be performed relative to "NOW" to determine the 
+            value, ie... NOW/HOUR ... Round to the start of the current hour NOW-1DAY 
+            ... Exactly 1 day prior to now NOW/DAY+6MONTHS+3DAYS ... 6 months and 3 days 
+            in the future from the start of the current day Consult the DateField javadocs 
+            for more information. Note: For faster range queries, consider the tdate 
+            type -->
+        <fieldType name="date" class="solr.DatePointField" positionIncrementGap="0" />
+
+        <!-- A Trie based date field for faster date range queries and date faceting. -->
+        <fieldType name="tdate" class="solr.DatePointField" positionIncrementGap="0" />
+
+        <!-- A general text field that has reasonable, generic cross-language defaults: 
+            it tokenizes with StandardTokenizer and down cases. -->
+        <fieldType name="text_general" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <charFilter class="solr.HTMLStripCharFilterFactory"/>
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_partial" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <charFilter class="solr.HTMLStripCharFilterFactory"/>
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.WordDelimiterGraphFilterFactory"
+                        generateWordParts="0"
+                        generateNumberParts="0"
+                        catenateWords="1"
+                        catenateNumbers="1"
+                        catenateAll="1"
+                        splitOnCaseChange="1"
+                        splitOnNumerics="0"
+                        preserveOriginal="1"
+                />
+                <filter class="solr.FlattenGraphFilterFactory"/> <!-- required on index analyzers after graph filters -->
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.RemoveDuplicatesTokenFilterFactory"/>
+                <filter class="solr.PorterStemFilterFactory"/>
+                <filter class="solr.PatternReplaceFilterFactory" pattern="([^\w\d\*æøåÆØÅ ])" replacement="" replace="all"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.WordDelimiterGraphFilterFactory"
+                        generateWordParts="0"
+                        generateNumberParts="0"
+                        catenateWords="0"
+                        catenateNumbers="0"
+                        catenateAll="0"
+                        splitOnCaseChange="0"
+                        splitOnNumerics="0"
+                        preserveOriginal="1"
+                />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.PorterStemFilterFactory"/>
+                <filter class="solr.PatternReplaceFilterFactory" pattern="([^\w\d\*æøåÆØÅ ])" replacement="" replace="all"/>
+                <filter class="solr.PatternReplaceFilterFactory" pattern="^(.{20})(.*)?" replacement="$1" replace="all"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_soundslike" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <charFilter class="solr.HTMLStripCharFilterFactory"/>
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.DoubleMetaphoneFilterFactory" inject="true"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.DoubleMetaphoneFilterFactory" inject="true"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_synonyms" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="synonyms.txt" ignoreCase="true" expand="true" />
+                <filter class="solr.FlattenGraphFilterFactory"/> <!-- required on index analyzers after graph filters -->
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.SynonymGraphFilterFactory" synonyms="synonyms.txt" ignoreCase="true" expand="true" />
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_type_ahead" class="solr.TextField">
+            <analyzer type="index">
+                <charFilter class="solr.HTMLStripCharFilterFactory"/>
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.WordDelimiterGraphFilterFactory"
+                        generateWordParts="0"
+                        generateNumberParts="0"
+                        catenateWords="1"
+                        catenateNumbers="1"
+                        catenateAll="1"
+                        splitOnCaseChange="1"
+                        splitOnNumerics="0"
+                        preserveOriginal="1"
+                />
+                <filter class="solr.FlattenGraphFilterFactory"/> <!-- required on index analyzers after graph filters -->
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.RemoveDuplicatesTokenFilterFactory"/>
+                <filter class="solr.EdgeNGramFilterFactory" maxGramSize="20" minGramSize="1"/>
+                <filter class="solr.PatternReplaceFilterFactory" pattern="([^\w\d\*æøåÆØÅ ])" replacement="" replace="all"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.WordDelimiterGraphFilterFactory"
+                        generateWordParts="0"
+                        generateNumberParts="0"
+                        catenateWords="0"
+                        catenateNumbers="0"
+                        catenateAll="0"
+                        splitOnCaseChange="0"
+                        splitOnNumerics="0"
+                        preserveOriginal="1"
+                />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.PatternReplaceFilterFactory" pattern="([^\w\d\*æøåÆØÅ ])" replacement="" replace="all"/>
+                <filter class="solr.PatternReplaceFilterFactory" pattern="^(.{20})(.*)?" replacement="$1" replace="all"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_type_ahead_words" class="solr.TextField">
+            <analyzer type="index">
+                <tokenizer class="solr.StandardTokenizerFactory"/>
+                <filter class="solr.ShingleFilterFactory" maxShingleSize="3"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="quick_order_suggest_terms" class="solr.TextField">
+            <analyzer type="index">
+                <tokenizer class="solr.StandardTokenizerFactory"/>
+                <filter class="solr.ShingleFilterFactory" maxShingleSize="3"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_managed_en" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.ManagedStopFilterFactory" managed="en" />
+                <filter class="solr.ManagedSynonymGraphFilterFactory" managed="en" />
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_managed_es" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.ManagedStopFilterFactory" managed="es" />
+                <filter class="solr.ManagedSynonymGraphFilterFactory" managed="es" />
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_managed_fr" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory" />
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.ManagedStopFilterFactory" managed="fr" />
+                <filter class="solr.ManagedSynonymGraphFilterFactory" managed="fr" />
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="text_sortable" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+    </types>
+</schema>
