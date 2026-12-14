@@ -19,6 +19,7 @@ package org.broadleafcommerce.profile.web.controller;
 
 import org.apache.commons.validator.GenericValidator;
 import org.broadleafcommerce.common.persistence.EntityConfiguration;
+import org.broadleafcommerce.profile.core.domain.Customer;
 import org.broadleafcommerce.profile.core.domain.CustomerPhone;
 import org.broadleafcommerce.profile.core.domain.Phone;
 import org.broadleafcommerce.profile.core.service.CustomerPhoneService;
@@ -87,6 +88,11 @@ public class CustomerPhoneController {
     )
     public String deletePhone(@RequestParam(required = true)
                               Long customerPhoneId, HttpServletRequest request) {
+        CustomerPhone customerPhone = customerPhoneService.readCustomerPhoneById(customerPhoneId);
+        if (!isOwnedByActiveCustomer(customerPhone, request)) {
+            return deletePhoneSuccessView;
+        }
+
         customerPhoneService.deleteCustomerPhoneById(customerPhoneId);
 
         request.setAttribute("phone.deletedPhone", "true");
@@ -126,6 +132,10 @@ public class CustomerPhoneController {
             HttpServletRequest request
     ) {
         CustomerPhone customerPhone = customerPhoneService.readCustomerPhoneById(customerPhoneId);
+        if (!isOwnedByActiveCustomer(customerPhone, request)) {
+            return makePhoneDefaultSuccessView;
+        }
+
         customerPhoneService.makeCustomerPhoneDefault(customerPhone.getId(), customerPhone.getCustomer().getId());
 
         request.setAttribute("phone.madePhoneDefault", "true");
@@ -283,6 +293,24 @@ public class CustomerPhoneController {
                 return viewPhoneErrorView;
             }
         }
+    }
+
+    /**
+     * Whether the given customer phone exists and belongs to the customer making the request. Handlers that change a
+     * phone by its request-supplied id must check this first, or one customer could change another customer's phones.
+     *
+     * @param customerPhone the phone read by the request-supplied id, possibly null
+     * @param request
+     * @return true only if the phone belongs to the active customer
+     */
+    protected boolean isOwnedByActiveCustomer(CustomerPhone customerPhone, HttpServletRequest request) {
+        if (customerPhone == null || customerPhone.getCustomer() == null) {
+            return false;
+        }
+        Customer activeCustomer = customerState.getCustomer(request);
+        return activeCustomer != null
+                && activeCustomer.getId() != null
+                && activeCustomer.getId().equals(customerPhone.getCustomer().getId());
     }
 
 }
