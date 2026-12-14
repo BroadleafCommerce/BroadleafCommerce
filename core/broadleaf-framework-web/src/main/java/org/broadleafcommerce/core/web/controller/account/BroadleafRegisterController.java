@@ -34,6 +34,8 @@ import org.broadleafcommerce.profile.web.core.service.register.RegistrationServi
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -120,6 +122,18 @@ public class BroadleafRegisterController extends BroadleafAbstractController {
     
     public RegisterCustomerForm initCustomerRegistrationForm() {
         return registrationService.initCustomerRegistrationForm();
+    }
+
+    /**
+     * Keeps request parameters from setting the registering customer's id or account state (for example
+     * {@code customer.id}), which would otherwise let a registration overwrite an existing customer. Subclasses
+     * inherit this binder configuration; one that sets its own disallowed fields should add to them, not replace them.
+     *
+     * @see RegisterCustomerForm#DISALLOWED_CUSTOMER_FIELDS
+     */
+    @InitBinder
+    public void initRegistrationBinder(WebDataBinder binder) {
+        RegisterCustomerForm.disallowProtectedCustomerFields(binder);
     }
 
     public boolean isUseEmailForLogin() {

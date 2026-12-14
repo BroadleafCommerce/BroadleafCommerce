@@ -139,6 +139,7 @@ public class RegisterCustomerController {
     @InitBinder
     public void initBinder(WebDataBinder binder) {
         binder.registerCustomEditor(ChallengeQuestion.class, new CustomChallengeQuestionEditor(challengeQuestionService));
+        RegisterCustomerForm.disallowProtectedCustomerFields(binder);
     }
 
 }
