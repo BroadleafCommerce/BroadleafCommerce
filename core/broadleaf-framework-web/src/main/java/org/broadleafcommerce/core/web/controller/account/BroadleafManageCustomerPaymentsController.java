@@ -30,6 +30,7 @@ import org.broadleafcommerce.profile.core.service.AddressService;
 import org.broadleafcommerce.profile.core.service.CustomerAddressService;
 import org.broadleafcommerce.profile.core.service.CustomerPaymentService;
 import org.broadleafcommerce.profile.web.core.CustomerState;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.ServletRequestDataBinder;
@@ -48,6 +49,9 @@ public class BroadleafManageCustomerPaymentsController extends BroadleafAbstract
 
     protected static String customerPaymentView = "account/manageCustomerPayments";
     protected static String customerPaymentRedirect = "redirect:/account/payments";
+
+    @Value("${validate.customer.owned.data:true}")
+    protected boolean validateCustomerOwnedData;
 
     @Resource(name = "blSavedPaymentService")
     protected SavedPaymentService savedPaymentService;
@@ -113,6 +117,7 @@ public class BroadleafManageCustomerPaymentsController extends BroadleafAbstract
         if (customerPayment == null) {
             throw new IllegalArgumentException("Requested customer payment does not exist.");
         }
+        validateCustomerOwnedData(customerPayment);
 
         customerPaymentService.setAsDefaultPayment(customerPayment);
 
@@ -120,7 +125,13 @@ public class BroadleafManageCustomerPaymentsController extends BroadleafAbstract
     }
 
     public String removeCustomerPayment(HttpServletRequest request, Model model, Long customerPaymentId) {
-        customerPaymentService.deleteCustomerPaymentById(customerPaymentId);
+        CustomerPayment customerPayment = customerPaymentService.readCustomerPaymentById(customerPaymentId);
+
+        // we don't care if the payment is null on a remove
+        if (customerPayment != null) {
+            validateCustomerOwnedData(customerPayment);
+            customerPaymentService.deleteCustomerPaymentById(customerPaymentId);
+        }
 
         return getCustomerPaymentView();
     }
@@ -137,4 +148,26 @@ public class BroadleafManageCustomerPaymentsController extends BroadleafAbstract
     protected void initBinder(HttpServletRequest request, ServletRequestDataBinder binder) throws Exception {
         initBinderService.configAddressInitBinder(binder);
     }
+
+    /**
+     * Throws a {@link SecurityException} if the given saved payment does not belong to the active customer, so that
+     * one customer cannot change or remove another customer's saved payments by id. Controlled by
+     * {@code validate.customer.owned.data} (default true), like the address and order history controllers.
+     *
+     * @param customerPayment the saved payment read by the request-supplied id
+     */
+    protected void validateCustomerOwnedData(CustomerPayment customerPayment) {
+        if (validateCustomerOwnedData) {
+            Customer activeCustomer = CustomerState.getCustomer();
+            Customer owner = customerPayment.getCustomer();
+            boolean owned = activeCustomer != null
+                    && owner != null
+                    && activeCustomer.getId() != null
+                    && activeCustomer.getId().equals(owner.getId());
+            if (!owned) {
+                throw new SecurityException("The active customer does not own the object that they are trying to view, edit, or remove.");
+            }
+        }
+    }
+
 }
