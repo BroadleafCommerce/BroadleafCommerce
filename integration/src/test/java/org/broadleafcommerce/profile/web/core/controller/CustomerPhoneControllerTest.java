@@ -165,6 +165,9 @@ public class CustomerPhoneControllerTest extends TestNGSiteIntegrationSetup {
     private MockHttpServletRequest getNewServletInstance() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.getSession().setAttribute("customer_session", userId); //set customer on session
+        // the phone handlers act only on phones owned by the customer on the request
+        request.setAttribute(CustomerStateRequestProcessor.getCustomerRequestAttributeName(),
+                customerService.readCustomerById(userId));
 
         return request;
     }
