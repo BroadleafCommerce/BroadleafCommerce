@@ -20,6 +20,7 @@ package org.broadleafcommerce.common.security;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.broadleafcommerce.common.util.UrlUtil;
 import org.springframework.security.web.RedirectStrategy;
 
 import java.io.IOException;
@@ -50,11 +51,12 @@ public class LocalRedirectStrategy implements RedirectStrategy {
      */
     @Override
     public void sendRedirect(HttpServletRequest request, HttpServletResponse response, String url) throws IOException {
-        if (!url.startsWith("/")) {
-            if (StringUtils.equals(request.getParameter("successUrl"), url)
-                    || StringUtils.equals(request.getParameter("failureUrl"), url)) {
-                validateRedirectUrl(request.getContextPath(), url, request.getServerName(), request.getServerPort());
-            }
+        // A url taken from the request must be a local path or an absolute url to this server.
+        // "//host" and "/\host" start with "/" but leave the site, so don't trust the leading slash (QA#5532).
+        if ((StringUtils.equals(request.getParameter("successUrl"), url)
+                || StringUtils.equals(request.getParameter("failureUrl"), url))
+                && !UrlUtil.isLocalRedirectUrl(url)) {
+            validateRedirectUrl(request.getContextPath(), url, request.getServerName(), request.getServerPort());
         }
         String redirectUrl = calculateRedirectUrl(request.getContextPath(), url);
         redirectUrl = response.encodeRedirectURL(redirectUrl);
