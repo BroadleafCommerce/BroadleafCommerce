@@ -26,13 +26,13 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.commons.text.StringEscapeUtils;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrQuery;
-import org.apache.solr.client.solrj.SolrQuery.ORDER;
-import org.apache.solr.client.solrj.SolrQuery.SortClause;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.CoreAdminRequest;
+import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.request.SolrQuery.ORDER;
+import org.apache.solr.client.solrj.request.SolrQuery.SortClause;
 import org.apache.solr.client.solrj.response.FacetField;
 import org.apache.solr.client.solrj.response.FacetField.Count;
 import org.apache.solr.client.solrj.response.Group;
@@ -161,7 +161,6 @@ public class SolrHelperServiceImpl implements SolrHelperService {
             try {
                 String queryAlias = solrConfiguration.getQueryCollectionName();
                 String reindexAlias = solrConfiguration.getReindexCollectionName();
-                primaryCloudClient.connect();
                 Map<String, String> aliasCollectionMap = this.aliasCollectionMap(primaryCloudClient);
                 if (aliasCollectionMap == null || !aliasCollectionMap.containsKey(queryAlias)
                         || !aliasCollectionMap.containsKey(reindexAlias)) {

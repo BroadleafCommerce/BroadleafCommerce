@@ -442,7 +442,8 @@ public class SolrConfiguration implements InitializingBean {
         if (server != null && CloudSolrClient.class.isAssignableFrom(server.getClass())) {
             CloudSolrClient cs = (CloudSolrClient) server;
             if (StringUtils.isBlank(cs.getDefaultCollection())) {
-                cs.setDefaultCollection(getPrimaryName());
+                throw new IllegalStateException("The primary CloudSolrClient must have a defaultCollection set. "
+                        + "Use CloudSolrClient.Builder.withDefaultCollection(\"" + getPrimaryName() + "\").");
             }
 
             if (reindexServer != null) {
@@ -492,7 +493,8 @@ public class SolrConfiguration implements InitializingBean {
         if (server != null && CloudSolrClient.class.isAssignableFrom(server.getClass())) {
             CloudSolrClient cs = (CloudSolrClient) server;
             if (StringUtils.isBlank(cs.getDefaultCollection())) {
-                cs.setDefaultCollection(getReindexName());
+                throw new IllegalStateException("The reindex CloudSolrClient must have a defaultCollection set. "
+                        + "Use CloudSolrClient.Builder.withDefaultCollection(\"" + getReindexName() + "\").");
             }
 
             if (primaryServer != null) {
@@ -583,8 +585,6 @@ public class SolrConfiguration implements InitializingBean {
                     + "unique defaultCollection properties.  All other things like the "
                     + "Zookeeper addresses should be the same.");
         }
-
-        primary.connect(); //This is required to ensure no NPE!
     }
 
     protected void reloadCollectionNames(CloudSolrClient primary, CloudSolrClient reindex) throws SolrServerException, IOException {
@@ -624,7 +624,6 @@ public class SolrConfiguration implements InitializingBean {
         Site site = ctx.getNonPersistentSite();
 
         CloudSolrClient client = (CloudSolrClient) primaryServer;
-        client.connect();
 
         String aliasName = getSiteAliasName(site);
         if (aliasName != null) {
@@ -642,7 +641,6 @@ public class SolrConfiguration implements InitializingBean {
         Site site = ctx.getNonPersistentSite();
 
         CloudSolrClient client = (CloudSolrClient) primaryServer;
-        client.connect();
 
         String aliasName = getSiteReindexAliasName(site);
         if (aliasName != null) {

@@ -32,7 +32,7 @@ public final class SolrTestClients {
     }
 
     public static HttpSolrClient http(String url) {
-        return new HttpSolrClient.Builder(url).build();
+        return HttpSolrClient.builder(url).build();
     }
 
     public static CloudSolrClient cloud(String zkHost, String defaultCollection) {

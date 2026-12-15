@@ -3,7 +3,7 @@
     <parent>
         <artifactId>broadleaf</artifactId>
         <groupId>org.broadleafcommerce</groupId>
-        <version>7.1.1-SNAPSHOT</version>
+        <version>7.2.0-SOLR10</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>integration</artifactId>
@@ -172,61 +172,11 @@
             <!-- Runs only the Solr integration tests (*SearchIT) against a real Solr server, see SolrTestServer -->
             <id>solr-integration-tests</id>
             <dependencies>
-                <!-- SolrJ 9 CloudSolrClient needs the Jetty 10 HTTP/2 client, which the root pom excludes from solr-solrj -->
-                <dependency>
-                    <groupId>org.eclipse.jetty.http2</groupId>
-                    <artifactId>http2-client</artifactId>
-                    <version>10.0.26</version>
-                    <scope>test</scope>
-                </dependency>
-                <dependency>
-                    <groupId>org.eclipse.jetty.http2</groupId>
-                    <artifactId>http2-http-client-transport</artifactId>
-                    <version>10.0.26</version>
-                    <scope>test</scope>
-                </dependency>
-                <dependency>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-client</artifactId>
-                    <version>10.0.26</version>
-                    <scope>test</scope>
-                </dependency>
-                <dependency>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-http</artifactId>
-                    <version>10.0.26</version>
-                    <scope>test</scope>
-                </dependency>
-                <dependency>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-io</artifactId>
-                    <version>10.0.26</version>
-                    <scope>test</scope>
-                </dependency>
-                <dependency>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-util</artifactId>
-                    <version>10.0.26</version>
-                    <scope>test</scope>
-                </dependency>
-                <dependency>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-alpn-java-client</artifactId>
-                    <version>10.0.26</version>
-                    <scope>test</scope>
-                </dependency>
                 <!-- Routes application logging to the console so that indexing errors are visible -->
                 <dependency>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-simple</artifactId>
                     <version>${slf4j.version}</version>
-                    <scope>test</scope>
-                </dependency>
-                <!-- The ZooKeeper client needs Netty, which broadleaf-framework excludes from zookeeper -->
-                <dependency>
-                    <groupId>io.netty</groupId>
-                    <artifactId>netty-handler</artifactId>
-                    <version>4.2.19.Final</version>
                     <scope>test</scope>
                 </dependency>
             </dependencies>
