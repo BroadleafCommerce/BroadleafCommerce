@@ -21,6 +21,10 @@ import org.apache.commons.lang.StringUtils;
 import org.owasp.esapi.ESAPI;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URLDecoder;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -87,6 +91,86 @@ public class UrlUtil {
         if (!"/".equals(relativeUrl) && !ESAPI.validator().isValidRedirectLocation("Redirect", relativeUrl, false)) {
             throw new IOException("Redirect failed");
         }
+    }
+
+    /**
+     * Returns <tt>true</tt> if the given url can only resolve to the current host, so it is safe to
+     * redirect to when it came from the request (e.g. a {@code successUrl} or {@code failureUrl}
+     * parameter).
+     * <p>
+     * A safe url is a path ({@code /account}) or a relative path without a scheme ({@code account}).
+     * Rejected: absolute urls ({@code https://host}), protocol-relative urls ({@code //host}),
+     * backslashes ({@code /\host}, which browsers treat like {@code //host}), control characters and
+     * surrounding whitespace (which browsers strip), each also when percent-encoded.
+     *
+     * @param url the url to check
+     * @return true if the url is a local path
+     */
+    public static boolean isLocalRedirectUrl(String url) {
+        if (StringUtils.isEmpty(url)) {
+            return false;
+        }
+        String decoded = percentDecode(url);
+        if (decoded == null || decoded.isEmpty() || !decoded.equals(decoded.trim())) {
+            return false;
+        }
+        for (int i = 0; i < decoded.length(); i++) {
+            char c = decoded.charAt(i);
+            if (c < 0x20 || c == 0x7f || c == '\\') {
+                return false;
+            }
+        }
+        if (decoded.startsWith("/")) {
+            return !decoded.startsWith("//");
+        }
+        // relative path: must not carry a scheme (anything before the first '/', '?' or '#')
+        int end = StringUtils.indexOfAny(decoded, new char[] {'/', '?', '#'});
+        String firstSegment = end < 0 ? decoded : decoded.substring(0, end);
+        return firstSegment.indexOf(':') < 0;
+    }
+
+    /**
+     * Returns <tt>true</tt> if the url is an absolute http(s) url whose host is the host of the
+     * current request.
+     *
+     * @param url     the url to check
+     * @param request the current request
+     * @return true if the url points back to the current host
+     */
+    public static boolean isSameHostUrl(String url, HttpServletRequest request) {
+        if (StringUtils.isEmpty(url) || request == null) {
+            return false;
+        }
+        try {
+            URI uri = new URI(url);
+            String scheme = uri.getScheme();
+            return ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                    && StringUtils.equalsIgnoreCase(uri.getHost(), request.getServerName());
+        } catch (URISyntaxException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Percent-decodes the url until it no longer changes (to catch double encoding), leaving
+     * {@code +} as is. Returns null if the url is not validly encoded.
+     */
+    protected static String percentDecode(String url) {
+        String decoded = url;
+        for (int i = 0; i < 5; i++) {
+            String next;
+            try {
+                next = URLDecoder.decode(decoded.replace("+", "%2B"), "UTF-8");
+            } catch (IllegalArgumentException | UnsupportedEncodingException e) {
+                return null;
+            }
+            if (next.equals(decoded)) {
+                return decoded;
+            }
+            decoded = next;
+        }
+        // still changing after several passes: treat as hostile
+        return null;
     }
 
     /**

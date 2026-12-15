@@ -19,6 +19,7 @@ package org.broadleafcommerce.core.web.order.security;
 
 import org.apache.commons.lang.StringUtils;
 import org.broadleafcommerce.common.util.BLCRequestUtils;
+import org.broadleafcommerce.common.util.UrlUtil;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.web.context.request.ServletWebRequest;
@@ -47,7 +48,8 @@ public class BroadleafAuthenticationSuccessHandler extends SavedRequestAwareAuth
         if (BLCRequestUtils.isOKtoUseSession(new ServletWebRequest(request))) {
             request.getSession().removeAttribute(SESSION_ATTR);
         }
-        if (StringUtils.isNotBlank(targetUrl) && targetUrl.contains(":")) {
+        // only follow a successUrl that stays on this site (QA#5532)
+        if (StringUtils.isNotBlank(targetUrl) && !UrlUtil.isLocalRedirectUrl(targetUrl)) {
             getRedirectStrategy().sendRedirect(request, response, getDefaultTargetUrl());
         } else {
             super.onAuthenticationSuccess(request, response, authentication);

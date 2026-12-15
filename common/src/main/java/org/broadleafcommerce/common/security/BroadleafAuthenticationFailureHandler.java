@@ -19,6 +19,7 @@ package org.broadleafcommerce.common.security;
 
 import org.apache.commons.lang.StringUtils;
 import org.broadleafcommerce.common.util.StringUtil;
+import org.broadleafcommerce.common.util.UrlUtil;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 
@@ -103,11 +104,14 @@ public class BroadleafAuthenticationFailureHandler extends SimpleUrlAuthenticati
         }
     }
 
+    /**
+     * Returns the url if it stays on this site, otherwise null (QA#5532).
+     *
+     * @see UrlUtil#isLocalRedirectUrl(String)
+     */
     public String validateUrlParam(final String url) {
-        if (url != null) {
-            if (url.contains("http") || url.contains("www") || url.contains(".")) {
-                return null;
-            }
+        if (url != null && !UrlUtil.isLocalRedirectUrl(url)) {
+            return null;
         }
         
         return url;

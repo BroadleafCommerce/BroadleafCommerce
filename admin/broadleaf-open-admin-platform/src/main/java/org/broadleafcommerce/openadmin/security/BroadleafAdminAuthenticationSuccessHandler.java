@@ -95,6 +95,12 @@ public class BroadleafAdminAuthenticationSuccessHandler extends SimpleUrlAuthent
             } else {
                 targetUrl = targetUrl.substring(successUrlPosition, nextParamPosition);
             }
+            // the embedded successUrl was not covered by the validation above (QA#5532)
+            if (!UrlUtil.isLocalRedirectUrl(targetUrl) && !UrlUtil.isSameHostUrl(targetUrl, request)) {
+                logger.error("SECURITY FAILURE Bad successUrl redirect location: " + StringUtil.sanitize(targetUrl));
+                getRedirectStrategy().sendRedirect(request, response, getDefaultTargetUrl());
+                return;
+            }
         }
 
         // Remove the login URI so we don't continuously redirect to the login page
