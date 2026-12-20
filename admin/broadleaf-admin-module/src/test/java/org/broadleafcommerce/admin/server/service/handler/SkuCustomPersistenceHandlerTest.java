@@ -75,16 +75,25 @@ class SkuCustomPersistenceHandlerTest {
     @Test
     void requiredProductOptionIsMarkedRequired() {
         assertEquals(Boolean.TRUE, createFieldMetadata(true).getRequiredOverride());
+        assertEquals(Boolean.TRUE, getRequiredOverride(true));
     }
 
     @Test
     void optionalProductOptionIsNotMarkedRequired() {
         assertEquals(Boolean.FALSE, createFieldMetadata(false).getRequiredOverride());
+        assertEquals(Boolean.FALSE, getRequiredOverride(false));
     }
 
     @Test
     void nullProductOptionRequirementIsNotMarkedRequired() {
         assertEquals(Boolean.FALSE, createFieldMetadata(null).getRequiredOverride());
+        assertEquals(Boolean.FALSE, getRequiredOverride(null));
+    }
+
+    private Boolean getRequiredOverride(Boolean required) {
+        ProductOption option = new ProductOptionImpl();
+        option.setRequired(required);
+        return handler.getProductOptionRequiredOverride(option);
     }
 
     private BasicFieldMetadata createFieldMetadata(Boolean required) {

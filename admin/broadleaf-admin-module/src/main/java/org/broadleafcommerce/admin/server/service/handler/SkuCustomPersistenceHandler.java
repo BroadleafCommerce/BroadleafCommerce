@@ -421,7 +421,7 @@ public class SkuCustomPersistenceHandler extends CustomPersistenceHandlerAdapter
             metadata.setVisibility(VisibilityEnum.FORM_EXPLICITLY_SHOWN);
             metadata.setBroadleafEnumeration("");
             metadata.setReadOnly(false);
-            metadata.setRequiredOverride(BooleanUtils.isTrue(option.getRequired()));
+            metadata.setRequiredOverride(getProductOptionRequiredOverride(option));
 
             return metadata;
         }
@@ -436,6 +436,10 @@ public class SkuCustomPersistenceHandler extends CustomPersistenceHandlerAdapter
      * @param order
      * @return
      */
+    protected Boolean getProductOptionRequiredOverride(ProductOption option) {
+        return BooleanUtils.isTrue(option.getRequired());
+    }
+
     protected FieldMetadata createToOneIndividualOptionField(ProductOption option, int order) {
         PersistenceManager persistenceManager = PersistenceManagerFactory.getPersistenceManager();
         FilterMapping filterMapping = new FilterMapping().withDirectFilterValues(
@@ -472,8 +476,7 @@ public class SkuCustomPersistenceHandler extends CustomPersistenceHandlerAdapter
             metadata.setProminent(false);
             metadata.setVisibility(VisibilityEnum.FORM_EXPLICITLY_SHOWN);
             metadata.setReadOnly(false);
-            //these may not be actually required, but the CPH has this as a requirement for parsing the data, so we'll stick with it here
-            metadata.setRequiredOverride(true);
+            metadata.setRequiredOverride(getProductOptionRequiredOverride(option));
             metadata.setLookupType(LookupType.STANDARD);
             metadata.setMutable(true);
             metadata.setInheritedFromType(SkuImpl.class.getName());
