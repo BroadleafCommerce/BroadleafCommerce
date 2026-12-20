@@ -421,7 +421,7 @@ public class SkuCustomPersistenceHandler extends CustomPersistenceHandlerAdapter
             metadata.setVisibility(VisibilityEnum.FORM_EXPLICITLY_SHOWN);
             metadata.setBroadleafEnumeration("");
             metadata.setReadOnly(false);
-            metadata.setRequiredOverride(BooleanUtils.isFalse(option.getRequired()));
+            metadata.setRequiredOverride(BooleanUtils.isTrue(option.getRequired()));
 
             return metadata;
         }
