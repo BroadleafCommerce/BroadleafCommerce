@@ -74,29 +74,23 @@ class SkuCustomPersistenceHandlerTest {
 
     @Test
     void requiredProductOptionIsMarkedRequired() {
-        assertEquals(Boolean.TRUE, createFieldMetadata(true).getRequiredOverride());
-        assertEquals(Boolean.TRUE, getRequiredOverride(true));
+        assertEquals(Boolean.TRUE, createExplicitFieldMetadata(true).getRequiredOverride());
+        assertEquals(Boolean.TRUE, createToOneFieldMetadata(true).getRequiredOverride());
     }
 
     @Test
     void optionalProductOptionIsNotMarkedRequired() {
-        assertEquals(Boolean.FALSE, createFieldMetadata(false).getRequiredOverride());
-        assertEquals(Boolean.FALSE, getRequiredOverride(false));
+        assertEquals(Boolean.FALSE, createExplicitFieldMetadata(false).getRequiredOverride());
+        assertEquals(Boolean.FALSE, createToOneFieldMetadata(false).getRequiredOverride());
     }
 
     @Test
     void nullProductOptionRequirementIsNotMarkedRequired() {
-        assertEquals(Boolean.FALSE, createFieldMetadata(null).getRequiredOverride());
-        assertEquals(Boolean.FALSE, getRequiredOverride(null));
+        assertEquals(Boolean.FALSE, createExplicitFieldMetadata(null).getRequiredOverride());
+        assertEquals(Boolean.FALSE, createToOneFieldMetadata(null).getRequiredOverride());
     }
 
-    private Boolean getRequiredOverride(Boolean required) {
-        ProductOption option = new ProductOptionImpl();
-        option.setRequired(required);
-        return handler.getProductOptionRequiredOverride(option);
-    }
-
-    private BasicFieldMetadata createFieldMetadata(Boolean required) {
+    private BasicFieldMetadata createExplicitFieldMetadata(Boolean required) {
         ProductOptionValue value = new ProductOptionValueImpl();
         value.setId(1L);
         value.setAttributeValue("Small");
@@ -110,6 +104,16 @@ class SkuCustomPersistenceHandlerTest {
         return (BasicFieldMetadata) handler.createExplicitFieldMetadata(option, 0);
     }
 
+    private BasicFieldMetadata createToOneFieldMetadata(Boolean required) {
+        ProductOption option = new ProductOptionImpl();
+        option.setId(10L);
+        option.setLabel("Size");
+        option.setRequired(required);
+
+        handler.useToOneLookupSkuProductOptionValue = true;
+        return (BasicFieldMetadata) handler.createIndividualOptionField(option, 0);
+    }
+
     private static class TestSkuCustomPersistenceHandler extends SkuCustomPersistenceHandler {
         @Override
         protected String[] getPolymorphicClasses(Class<?> clazz, EntityManager em, boolean useCache) {
@@ -119,6 +123,13 @@ class SkuCustomPersistenceHandlerTest {
         FieldMetadata createExplicitFieldMetadata(ProductOption option, int order) {
             useToOneLookupSkuProductOptionValue = false;
             return createExplicitEnumerationIndividualOptionField(option, order);
+        }
+
+        @Override
+        protected FieldMetadata createToOneIndividualOptionField(ProductOption option, int order) {
+            BasicFieldMetadata metadata = new BasicFieldMetadata();
+            metadata.setRequiredOverride(getProductOptionRequiredOverride(option));
+            return metadata;
         }
     }
 }
