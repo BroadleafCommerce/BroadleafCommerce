@@ -20,6 +20,7 @@ package org.broadleafcommerce.openadmin.server.service.persistence.module.criter
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.broadleafcommerce.common.exception.NoPossibleResultsException;
+import org.broadleafcommerce.common.util.DialectHelper;
 import org.broadleafcommerce.openadmin.dto.ClassTree;
 import org.broadleafcommerce.openadmin.dto.SortDirection;
 import org.broadleafcommerce.openadmin.server.dao.DynamicEntityDao;
@@ -62,6 +63,9 @@ public class CriteriaTranslatorImpl implements CriteriaTranslator {
 
     @Resource(name = "blAdminSecurityRemoteService")
     protected SecurityVerifier adminSecurityService;
+
+    @Resource(name = "blDialectHelper")
+    protected DialectHelper dialectHelper;
 
     @Override
     public TypedQuery<Serializable> translateCountQuery(
@@ -141,6 +145,7 @@ public class CriteriaTranslatorImpl implements CriteriaTranslator {
 
         TypedQuery<Serializable> response = dynamicEntityDao.getStandardEntityManager().createQuery(criteria);
         addPaging(response, firstResult, maxResults);
+        addPagingHint(dynamicEntityDao, response, firstResult, maxResults);
         return response;
     }
 
@@ -255,11 +260,26 @@ public class CriteriaTranslatorImpl implements CriteriaTranslator {
     }
 
     protected void addPaging(Query response, Integer firstResult, Integer maxResults) {
-        if (firstResult != null) {
+        //Hibernate renders an offset clause even for 0, and that keeps Oracle from optimizing for the first rows
+        if (firstResult != null && firstResult > 0) {
             response.setFirstResult(firstResult);
         }
         if (maxResults != null) {
             response.setMaxResults(maxResults);
+        }
+    }
+
+    /**
+     * Oracle can't estimate the row limit of an "offset ? rows fetch first ? rows only" query, so it plans for the full
+     * result set. The hint tells it how many rows are actually needed. It is only added for Oracle, since other dialects
+     * interpret query hints differently (e.g. as an index name).
+     */
+    protected void addPagingHint(
+            DynamicEntityDao dynamicEntityDao, Query response, Integer firstResult, Integer maxResults
+    ) {
+        if (maxResults != null && dialectHelper.isOracle(dynamicEntityDao.getStandardEntityManager())) {
+            long rowsNeeded = (firstResult == null ? 0L : firstResult) + maxResults;
+            response.unwrap(org.hibernate.query.Query.class).addQueryHint("FIRST_ROWS(" + rowsNeeded + ")");
         }
     }
 
